@@ -1,0 +1,154 @@
+# Agent Instructions
+
+This project uses [metaswarm](https://github.com/dsifry/metaswarm), a multi-agent orchestration framework. It provides 31 agents, a 9-phase development workflow, and quality gates that enforce TDD, coverage thresholds, and spec-driven development.
+
+## FHIRWatch boundaries
+
+- Keep changes small, direct, and reviewable. Fix lint failures, test failures, and flaky tests encountered during development.
+- Reproduce bugs end to end before changing code. For UI work, verify interaction, layout, copy, spacing, responsiveness, and accessibility.
+- Use no em dashes in prose, code comments, documentation, commits, or PR text. Keep agent names out of commit co-author fields.
+- Never read, print, summarize, copy, commit, or expose `.env`, `.env.*`, API keys, tokens, credentials, or service account files. Document required secret variable names only in `.env.example`. Stop and alert the human reviewer if a secret is exposed.
+- The current scope is development environment setup. Application design and implementation require separate direction. Obtain explicit approval before committing or pushing changes or opening a PR.
+
+## How to Work in This Project
+
+### Starting work
+
+```text
+$start
+```
+
+This is the default entry point. It primes the agent with relevant knowledge, guides you through scoping, and picks the right level of process for the task.
+
+### For complex features (multi-file, spec-driven)
+
+Describe what you want built, include a Definition of Done, and ask for the full workflow:
+
+```text
+I want you to build [description]. [Tech stack, DoD items, file scope.]
+Use the full metaswarm orchestration workflow.
+```
+
+This triggers the full orchestration pipeline: Research, Plan, Plan Review Gate, Design Review Gate (reviews the plan), Work Unit Decomposition, Orchestrated Execution (4-phase loop per unit), Final Review, Pre-PR `$self-reflect`, PR. When the work instead goes through brainstorming and it commits a project-sized design doc, the Design Review Gate reviews that design doc, before writing-plans (see the metaswarm plugin's `guides/workflow-enforcement.md`).
+
+### Available Skills
+
+Codex discovers skills by their SKILL.md `name` field. Invoke with `$name` syntax.
+
+| Invoke | Purpose |
+|---|---|
+| `$start` | Begin tracked work on a task |
+| `$setup` | Interactive guided setup |
+| `$brainstorming-extension` | Refine an idea with design review gate |
+| `$design-review-gate` | Trigger design review gate (6 reviewers) |
+| `$plan-review-gate` | Adversarial plan review (3 reviewers) |
+| `$orchestrated-execution` | 4-phase execution loop per work unit |
+| `$pr-shepherd` | Monitor a PR through to merge |
+| `$handling-pr-comments` | Handle PR review comments |
+| `$create-issue` | Create a well-structured GitHub Issue |
+| `$external-tools` | External AI tool delegation |
+| `$status` | Run diagnostic checks |
+| `$self-reflect` | Extract learnings and review instructions at the end of every round of work, before the PR |
+| `$visual-review` | Playwright screenshot capture |
+
+## Testing
+
+- **TDD is mandatory** -- Write tests first, watch them fail, then implement
+- The initial coverage target is **80%** for lines, branches, functions, and statements. Prioritize tests that exercise requirements, error handling, and meaningful user scenarios. Set higher component-specific targets for critical functionality once architecture and module boundaries are defined.
+- Test runner, coverage tooling, CI, and pre-push hooks are deferred until toolchain selection. The coverage command currently exits with an explanatory failure so it cannot be mistaken for a successful coverage check. Setup-only verification uses direct checks of the generated configuration and installed tools.
+
+## Coverage
+
+Coverage thresholds are defined in `.coverage-thresholds.json` -- this is the **source of truth** for coverage requirements.
+If a GitHub Issue specifies different coverage requirements, update `.coverage-thresholds.json` to match before implementation begins. Do not silently use a different threshold.
+
+## Quality Gates
+
+- **Design Review Gate**: 6-reviewer design review after a project-sized design doc is committed (`$design-review-gate`)
+- **Plan Review Gate**: Adversarial review once the plan is written, before writing-plans presents the plan. 3 independent reviewers (Feasibility, Completeness, Scope & Alignment) -- ALL must PASS before presenting the plan
+- **Coverage Gate**: Reads `.coverage-thresholds.json` and runs the enforcement command -- BLOCKING gate before PR creation
+
+## Workflow Enforcement (MANDATORY)
+
+Apply these workflow rules within the authorized task scope and Git approval boundaries above.
+
+### During Brainstorming (every session)
+
+When brainstorming starts, load `$brainstorming-extension` at the start of brainstorming, not only after the commit. It supplies the assumption ledger, the confirmation rule and the Common misreadings checklist -- they apply to every brainstorming session regardless of size, before any design is presented or committed. In every session, never label your own proposal as a user decision, and restate an answer that changes the design and get it confirmed before relying on it.
+
+For a user-facing feature or a new major capability, it also runs research before options are presented: a `deep-researcher` (lenses chosen per the kind of work) alongside a `codebase-researcher`, then a `citation-checker` on each report whose findings feed the design.
+
+### After a Project-Sized Design Doc Is Committed
+
+When brainstorming writes and commits a project-sized design doc (see the metaswarm plugin's `guides/workflow-enforcement.md`):
+
+1. **STOP** -- do NOT proceed directly to planning or implementation
+2. **RUN the Design Review Gate** -- invoke `$design-review-gate`
+3. **WAIT** for all 6 reviewers (PM, Architect, Designer, Security, UX Reviewer, CTO) to approve
+4. **ONLY THEN** proceed to planning/implementation
+
+### After Any Plan Is Created
+
+When writing-plans has written a plan, run the Plan Review Gate before writing-plans presents the plan: do not link the plan, ask the user to review it, or offer an execution choice until all 3 reviewers PASS. See the metaswarm plugin's `guides/workflow-enforcement.md`.
+
+1. **STOP** -- do NOT present the plan to the user or begin implementation
+2. **RUN the Plan Review Gate** -- invoke `$plan-review-gate`
+3. **WAIT** for all 3 adversarial reviewers to PASS
+4. **ONLY THEN** present the plan to the user for approval
+
+### Before Finishing a Development Branch
+
+When an execution skill completes and the work is ready for a PR:
+
+1. **STOP** -- before presenting merge/PR options
+2. **RUN `$self-reflect`** to capture learnings while implementation context is fresh. Its instruction review is REQUIRED and never skipped: proposed changes to AGENTS.md, agent and skill prompts and metaswarm itself, asked as one decision request. If you are running as a subagent, you cannot ask the user: RETURN the "Instruction changes proposed" list to your parent before the PR, and only the main session asks and applies the approved edits
+3. **REQUEST APPROVAL TO COMMIT** knowledge base updates and approved instruction edits
+4. **THEN** proceed to PR creation (`gh pr create`) or merge
+
+### Pre-PR Knowledge Capture
+
+After all work units pass final review but BEFORE creating the PR, run `$self-reflect` to extract learnings into the knowledge base. With explicit approval, commit the knowledge base updates and approved instruction edits so the PR includes them.
+
+### Coverage Source of Truth
+
+`.coverage-thresholds.json` is the **single source of truth** for coverage requirements. No skill may skip it.
+
+### Agent Discipline
+
+- **NEVER** use `--no-verify` on git commits
+- **NEVER** use `git push --force` without explicit user approval
+- **ALWAYS** follow TDD -- write tests first, watch them fail, then implement
+- **STAY** within declared file scope
+
+### Delivery Scope & Review Iteration
+
+Block delivery only for a credible normal-usage failure, a missing or contradictory requirement, a broken key happy path, or an important error or recovery-path failure. Every review finding carries a `severity` (critical/major/minor/nit); to block, a critical/major finding must also name what it `protects` (a user scenario, requirement or DoD item). Findings without `protects` are advisory, not blockers. After each review round the orchestrator decides whether to iterate, advance, clarify or escalate:
+
+- **No `blocker: yes` findings** -> PASS, advance. Minor/nit findings become follow-ups (a BEADS task, or a GitHub issue if over a day).
+- **Clarify** -> a Clarify signal fires: C1 a blocker only the user can answer or that rests on an unconfirmed assumption, C2 blockers not converging, C3 two or more fix-induced blockers, C4 one theme recurring across 3 rounds. Stop, run the misunderstanding analysis, and send the Clarification report. A standing instruction such as "keep going" never defaults a `needs_user` question; only the user's answer does. Clarifying never approves.
+- **Escalate to the human** -> the same critical/major finding recurs after a fix attempt for it, two reviewers rate the same finding blocker vs. non-blocker, or the safety cap of 10 rounds is hit. The options include clarifying the requirement.
+- **Overengineering signal** -> restate the DoD and re-classify each blocker against the policy; escalate if any still names a credible scenario, otherwise downgrade them to follow-ups and advance.
+- **Iterate** (fix, re-validate, fresh review) -> this round fixed a critical/major finding, or 2+ independent reviewers reported blockers.
+- **Asking the user** -> every request to the user to decide uses one format: lettered options (A, B, C) under numbered questions (reply `1 A 2 C`), each with its pros and cons, the recommended option marked, and why it is recommended (see Decision requests in `guides/delivery-scope.md` in the metaswarm plugin). Questions that only collect a fact are exempt.
+
+These rules apply in order, top to bottom (Clarify is checked before escalation, and escalation before iteration). A round that still has a blocker and matches none of them also iterates. If `bd` is unavailable, list follow-ups in a `### Follow-ups` section.
+
+Full policy, finding contract and ordered rule: `guides/delivery-scope.md` in the metaswarm plugin.
+
+## External Tools (Optional)
+
+If external AI tools are configured (`.metaswarm/external-tools.yaml`), the orchestrator can delegate implementation and review tasks to Codex CLI and Gemini CLI for cost savings and cross-model adversarial review.
+
+## Guides
+
+Development patterns and standards are documented in `guides/`:
+- `agent-coordination.md` -- Agent dispatch patterns
+- `build-validation.md` -- Build and validation workflow
+- `coding-standards.md` -- Code style and conventions
+- `git-workflow.md` -- Branching, commits, and PR conventions
+- `testing-patterns.md` -- TDD patterns and coverage enforcement
+
+## Code Quality
+
+- Configure lint, formatting, type checking, and test commands after toolchain selection.
+- Run applicable quality gates before requesting PR approval.

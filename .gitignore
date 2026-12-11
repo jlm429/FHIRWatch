@@ -1,0 +1,20 @@
+node_modules/
+dist/
+build/
+coverage/
+*.db
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# Share Metaswarm knowledge while keeping the local BEADS database private.
+/.beads.gate.lock
+!/.beads/
+/.beads/*
+!/.beads/knowledge/
+
+# Local tool state
+/.goodtogo/
+/.claude/settings.local.json
