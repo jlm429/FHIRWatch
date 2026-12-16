@@ -1,0 +1,32 @@
+{
+  "curated": {
+    "name": "curated",
+    "revision": "curated.v1",
+    "asOf": "2026-01-01",
+    "historyStart": "2024-01-01",
+    "patients": 12,
+    "counts": {
+      "Patient": 12,
+      "Condition": 10,
+      "Observation": 6,
+      "Medication": 1,
+      "MedicationRequest": 8,
+      "Immunization": 5
+    },
+    "digest": "5121edc35b9c549afda5147063b828603abf9cf390e8ba205e05b87a04f83740",
+    "catalogDigest": "2938d0a1ba1c1e00eedc565b78bb94a74f59ad4b168ecd9241252f813d039553"
+  },
+  "synthea": {
+    "name": "synthea",
+    "revision": "synthea.v1",
+    "asOf": "2026-01-01",
+    "historyStart": "2024-01-02",
+    "patients": 100,
+    "counts": {
+      "Patient": 100,
+      "Condition": 176
+    },
+    "digest": "8ce5415c6dceabf2dedc1798810b3d184655cb5216bd4748b23f1bed5a9b9658",
+    "catalogDigest": "968a42a03cf9986a8e161b8c6fbed4fa27bf227b1fd4dcf66a3bd655b5d06670"
+  }
+}

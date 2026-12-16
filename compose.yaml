@@ -1,0 +1,124 @@
+x-logging: &logging
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    logging: *logging
+    image: postgres:17-alpine@sha256:92cf783251e15ab4849b717fed7a9ee04a1044e324113c2af1464316750855fd
+    entrypoint: ["/bin/sh", "/bootstrap.sh"]
+    environment:
+      POSTGRES_DB: hapi
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /db-key/spring.datasource.password
+    volumes:
+      - ./infra/postgres.sh:/bootstrap.sh:ro
+      - ./infra/hospital.sql:/docker-entrypoint-initdb.d/hospital.sql:ro
+      - hospital-data:/var/lib/postgresql/data
+      - hospital-key:/db-key
+    networks: [database]
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "hapi", "-d", "hapi"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  hapi:
+    logging: *logging
+    image: hapiproject/hapi:v9.0.0-1@sha256:08afec00897a5813b165ff2e8b03ca075986493518bd7a279b9f7c0b89de152f
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms256m -Xmx2g -XX:ActiveProcessorCount=4"
+      SPRING_CONFIG_IMPORT: "configtree:/db-key/"
+      SPRING_AI_MCP_SERVER_ENABLED: "false"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/hapi
+      SPRING_DATASOURCE_USERNAME: hapi
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      HIBERNATE_DIALECT: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
+      # HAPI's default access formats include search parameters and request URLs.
+      SPRING_APPLICATION_JSON: |
+        {"hapi":{"fhir":{
+          "logger":{"format":"FHIR request","error_format":"FHIR request failed","log_exceptions":false},
+          "fhir_version":"R4",
+          "openapi_enabled":false,
+          "graphql_enabled":false,
+          "allow_external_references":false,
+          "ig_runtime_upload_enabled":false,
+          "tester":{"home":{"refuse_to_fetch_third_party_urls":true}},
+          "subscription":{"resthook_enabled":false,"websocket_enabled":false}
+        }}}
+    volumes:
+      - hospital-key:/db-key:ro
+    networks: [hospital, database]
+    mem_limit: 3584m
+
+  seed:
+    logging: *logging
+    build:
+      context: .
+      target: seed
+    environment:
+      FHIRWATCH_PROFILE: ${FHIRWATCH_PROFILE:-curated}
+    depends_on:
+      hapi:
+        condition: service_started
+    networks: [hospital]
+    read_only: true
+    mem_limit: 384m
+    restart: "no"
+
+  web:
+    logging: *logging
+    build: .
+    environment:
+      FHIR_BASE_URL: http://hapi:8080/fhir
+      FHIRWATCH_PROFILE: ${FHIRWATCH_PROFILE:-curated}
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:${FHIRWATCH_PORT:-3000}:3000"]
+    networks: [frontend, hospital]
+    mem_limit: 768m
+    healthcheck:
+      # Require metadata, all six collections and a matching snapshot after restart.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/ready').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 60s
+      timeout: 45s
+      start_period: 1m
+      start_interval: 3s
+      retries: 3
+
+  probe:
+    logging: *logging
+    profiles: [test]
+    image: node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+    depends_on:
+      hapi:
+        condition: service_started
+    networks: [hospital]
+    user: node
+    read_only: true
+    volumes:
+      - ./tools/probe.ts:/probe.ts:ro
+    entrypoint: ["node", "/probe.ts"]
+    command: ["verify"]
+
+networks:
+  # Docker needs a non-internal network to publish the web port.
+  frontend:
+    driver: bridge
+  hospital:
+    internal: true
+  database:
+    internal: true
+
+volumes:
+  hospital-data:
+    name: "${COMPOSE_PROJECT_NAME}_${FHIRWATCH_PROFILE:-curated}_data"
+  hospital-key:
+    name: "${COMPOSE_PROJECT_NAME}_${FHIRWATCH_PROFILE:-curated}_key"

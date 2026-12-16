@@ -5,12 +5,12 @@
   "updated_at": "2026-12-11T19:36:39.419Z",
   "detection": {
     "language": "TypeScript",
-    "framework": null,
-    "test_runner": null,
-    "linter": null,
-    "formatter": null,
-    "package_manager": null,
-    "type_checker": null,
+    "framework": "Next.js",
+    "test_runner": "Vitest",
+    "linter": "ESLint",
+    "formatter": "Prettier",
+    "package_manager": "pnpm",
+    "type_checker": "TypeScript",
     "ci": null,
     "git_hooks": null
   },
@@ -22,10 +22,10 @@
     "git_hooks": false
   },
   "commands": {
-    "test": null,
-    "coverage": null,
-    "lint": null,
-    "typecheck": null,
-    "format_check": null
+    "test": "pnpm test",
+    "coverage": "pnpm test:coverage",
+    "lint": "pnpm lint",
+    "typecheck": "pnpm typecheck",
+    "format_check": "pnpm format:check"
   }
 }

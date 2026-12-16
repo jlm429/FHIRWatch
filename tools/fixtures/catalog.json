@@ -1,0 +1,203 @@
+{
+  "sets": {
+    "diabetes.v1": {
+      "kind": "condition",
+      "label": "Synthetic diabetes",
+      "codes": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "diabetes"
+        }
+      ]
+    },
+    "hba1c.v1": {
+      "kind": "observation",
+      "label": "HbA1c",
+      "codes": [
+        {
+          "system": "http://loinc.org",
+          "code": "4548-4"
+        }
+      ],
+      "units": [
+        {
+          "system": "http://unitsofmeasure.org",
+          "code": "%"
+        }
+      ]
+    },
+    "product.v1": {
+      "kind": "medicationOrder",
+      "label": "Synthetic product A",
+      "codes": [
+        {
+          "system": "https://fhirwatch.example/synthetic/product",
+          "code": "product-a"
+        }
+      ]
+    },
+    "vaccine.v1": {
+      "kind": "immunization",
+      "label": "Synthetic vaccine A",
+      "codes": [
+        {
+          "system": "https://fhirwatch.example/synthetic/vaccine",
+          "code": "vaccine-a"
+        }
+      ]
+    }
+  },
+  "presets": [
+    {
+      "id": "conditionOver65",
+      "revision": 1,
+      "label": "Over 65 with an active diabetes record",
+      "query": {
+        "version": 1,
+        "asOf": "2026-01-01",
+        "population": {
+          "all": [
+            {
+              "kind": "age",
+              "min": 66
+            }
+          ]
+        },
+        "criteria": {
+          "all": [
+            {
+              "kind": "condition",
+              "set": "diabetes.v1"
+            }
+          ]
+        },
+        "groupBy": "administrativeGender"
+      }
+    },
+    {
+      "id": "orderOver65",
+      "revision": 1,
+      "label": "Over 65 with a product A order",
+      "query": {
+        "version": 1,
+        "asOf": "2026-01-01",
+        "population": {
+          "all": [
+            {
+              "kind": "age",
+              "min": 66
+            }
+          ]
+        },
+        "criteria": {
+          "all": [
+            {
+              "kind": "medicationOrder",
+              "set": "product.v1"
+            }
+          ]
+        },
+        "groupBy": "administrativeGender"
+      }
+    },
+    {
+      "id": "hba1cGap",
+      "revision": 1,
+      "label": "Diabetes · HbA1c record gap",
+      "query": {
+        "version": 1,
+        "asOf": "2026-01-01",
+        "population": {
+          "all": [
+            {
+              "kind": "condition",
+              "set": "diabetes.v1"
+            }
+          ]
+        },
+        "criteria": {
+          "all": [
+            {
+              "kind": "observation",
+              "set": "hba1c.v1",
+              "months": 12,
+              "expect": "noRecord"
+            }
+          ]
+        },
+        "groupBy": "ageBand"
+      }
+    },
+    {
+      "id": "prevalence",
+      "revision": 1,
+      "label": "Recorded diabetes prevalence",
+      "query": {
+        "version": 1,
+        "asOf": "2026-01-01",
+        "population": {
+          "everyone": true
+        },
+        "criteria": {
+          "all": [
+            {
+              "kind": "condition",
+              "set": "diabetes.v1"
+            }
+          ]
+        },
+        "groupBy": "administrativeGender"
+      }
+    },
+    {
+      "id": "recall",
+      "revision": 1,
+      "label": "Recall · Product A orders in the last 12 months",
+      "query": {
+        "version": 1,
+        "asOf": "2026-01-01",
+        "population": {
+          "everyone": true
+        },
+        "criteria": {
+          "all": [
+            {
+              "kind": "medicationOrder",
+              "set": "product.v1",
+              "months": 12
+            }
+          ]
+        },
+        "groupBy": "none"
+      }
+    },
+    {
+      "id": "outbreak",
+      "revision": 1,
+      "label": "Outbreak · Ages 0 to 44 without a recorded completed dose of vaccine A",
+      "query": {
+        "version": 1,
+        "asOf": "2026-01-01",
+        "population": {
+          "all": [
+            {
+              "kind": "age",
+              "min": 0,
+              "max": 44
+            }
+          ]
+        },
+        "criteria": {
+          "all": [
+            {
+              "kind": "immunization",
+              "set": "vaccine.v1",
+              "expect": "noRecord"
+            }
+          ]
+        },
+        "groupBy": "administrativeGender"
+      }
+    }
+  ]
+}

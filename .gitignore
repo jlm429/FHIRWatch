@@ -18,3 +18,9 @@ coverage/
 # Local tool state
 /.goodtogo/
 /.claude/settings.local.json
+
+# TypeScript, Next.js and pnpm
+*.tsbuildinfo
+.next/
+next-env.d.ts
+.pnpm-store/

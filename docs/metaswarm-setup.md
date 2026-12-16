@@ -1,8 +1,8 @@
 # Metaswarm setup for FHIRWatch
 
-The environment audit is complete. Metaswarm is installed and enabled in Codex. The Codex project setup is configured with the approved 80% baseline. BEADS, Superpowers, and GTG are installed. GTG still needs a credential in its process environment for live pull-request checks. FHIRWatch is an empty Git repository on an unborn `main` branch. TypeScript is the intended application language. The framework, package manager, test runner, and coverage command still need to be chosen through the project’s design process.
+Metaswarm is enabled in Codex. BEADS, Superpowers and GTG are installed. GTG authentication for a live PR and recovery across a full Codex restart remain deferred. M1 uses a TypeScript pnpm workspace with Next.js, Vitest and the approved 80% baseline. See the [local runbook](local-development.md) for runtime prerequisites and verification.
 
-## Environment audit
+## Initial environment audit
 
 | Component | Version or requirement | Result |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ The current audit used the installed executables. Initial bootstrap checks also 
 1. Run the following from a regular terminal after installing BEADS 1.4.0. Standard embedded initialization can stage files and make a bootstrap Git commit. The documented `--stealth` mode avoids that commit and writes repo-local exclusions to `.git/info/exclude`, which requires access outside this sandbox. The project-level Metaswarm instructions and quality policy are independent of these BEADS exclusions.
 
    ```sh
-   cd /Users/jlm429/Documents/gitstuff/FHIRWatch
+   # Start in the FHIRWatch repository root.
    bd init --stealth --sandbox --init-if-missing --non-interactive --skip-agents --skip-hooks --prefix fhirwatch
    bd --sandbox status
    bd --sandbox prime
@@ -68,13 +68,13 @@ The current audit used the installed executables. Initial bootstrap checks also 
 | Path | Configuration |
 | --- | --- |
 | `AGENTS.md` | Codex workflow, review gates, repository instructions, and Git approval boundaries. |
-| `.coverage-thresholds.json` | 80% for lines, branches, functions, and statements. The placeholder exits with a failure until a real coverage command is configured. |
-| `.metaswarm/project-profile.json` | Plugin distribution and setup decisions. Records TypeScript as the stated intent, with application tools and commands unset. |
+| `.coverage-thresholds.json` | 80% for lines, branches, functions and statements. The blocking command is `pnpm test:coverage`. |
+| `.metaswarm/project-profile.json` | Next.js, TypeScript, pnpm and the Vitest, ESLint, Prettier and type-checking commands. |
 | `.metaswarm/models.yaml` | Upstream role mappings. The setup helper refreshed the tiered Codex pins from the local catalog, which returned `gpt-6.3-astra` for both tiers. |
 | `.beads/knowledge/` and `.gitignore` | Seed knowledge files remain visible to Git. BEADS runtime files stay local. |
 | `bin/` and `scripts/` | Upstream Metaswarm shell utilities and TypeScript PR-history helpers. These are development workflow utilities. The TypeScript utilities require a runner when invoked. |
 
-Coverage tooling, CI, pre-push hooks, service inventory, environment templates, and Claude-specific generated agents were omitted for this setup-only Codex project. Focus tests on requirements and failure modes. Once the architecture is defined, establish higher component-specific thresholds for critical functionality. Then wire up the real coverage command and verify that a below-threshold run returns a failing exit code.
+Vitest reads the repository policy directly and includes unimported application, domain and probe modules. CI and pre-push hooks remain deferred. A fresh security reviewer checks each proposed PR for backend risks. Record the scope and decision in BEADS and repeat for changes before integration. This review is local and does not enforce GitHub merge restrictions.
 
 ## Development workflow and Codex limits
 
@@ -96,7 +96,7 @@ Coverage tooling, CI, pre-push hooks, service inventory, environment templates, 
 | Workflow progression | Metaswarm's installed `lib/review-rule.js` returned `iterate` for the failing round and `pass` for the corrected round. A disposable dispatcher that honored the result withheld the marker for the failing round and wrote it for the passing round. The gate requires the orchestrator to branch on the result. |
 | Direct implementation tool access | In the simulated failed state, a separate implementation-role probe wrote one authorized marker directly under `/tmp` with the default sandbox. The raw tool call succeeded even though the guarded dispatcher had withheld progression. No repository or Git files were touched by the probe. |
 | Review persistence | A fresh agent context reread the saved findings and independently reproduced `iterate` and `pass` with the installed helper. This verified disk-backed recovery when the history is written and loaded. Automatic resume across a full Codex restart was outside this test. The disposable JSON was removed after verification. |
-| Coverage enforcement | All four metrics equal 80%, and both blocking flags are true. The configured placeholder printed the toolchain message and exited 1. Actual coverage and CI enforcement await the toolchain. |
+| Coverage enforcement | Both blocking flags are true. In M1, a disposable untested module drove all four metrics below 80% and Vitest exited 1 despite passing tests. The clean rerun passed. |
 | Persistent tracking | BEADS task `fhirwatch-mz3` was created, claimed, read from separate processes, and closed with the smoke-test outcome. |
 
 Metaswarm deterministically computes a decision from the supplied review history. Following that decision, invoking reviewers, and writing the history are responsibilities of the workflow agent in this integration. The direct-mode write demonstrated that the review decision does not revoke raw write access. Codex's native sandbox still controls whether a path is writable and whether escalation is required. The native permissions were unchanged. The diagnostic used an already writable temporary path and exercised no blocked Git or filesystem operation.

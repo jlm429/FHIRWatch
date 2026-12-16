@@ -1,0 +1,3418 @@
+[
+  {
+    "resourceType": "Patient",
+    "id": "S001",
+    "birthDate": "1951-12-06",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S001-C1",
+    "subject": {
+      "reference": "Patient/S001"
+    },
+    "onsetDateTime": "2025-06-12",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S001-C2",
+    "subject": {
+      "reference": "Patient/S001"
+    },
+    "onsetDateTime": "2024-11-28",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S002",
+    "birthDate": "1965-11-23",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S002-C1",
+    "subject": {
+      "reference": "Patient/S002"
+    },
+    "onsetDateTime": "2025-07-29",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S002-C2",
+    "subject": {
+      "reference": "Patient/S002"
+    },
+    "onsetDateTime": "2024-07-23",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S003",
+    "birthDate": "2009-02-19",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S003-C1",
+    "subject": {
+      "reference": "Patient/S003"
+    },
+    "onsetDateTime": "2025-11-20",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S003-C2",
+    "subject": {
+      "reference": "Patient/S003"
+    },
+    "onsetDateTime": "2025-11-09",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S004",
+    "birthDate": "1987-05-14",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S004-C1",
+    "subject": {
+      "reference": "Patient/S004"
+    },
+    "onsetDateTime": "2025-11-30",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S004-C2",
+    "subject": {
+      "reference": "Patient/S004"
+    },
+    "onsetDateTime": "2024-08-15",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S005",
+    "birthDate": "1988-08-08",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S005-C1",
+    "subject": {
+      "reference": "Patient/S005"
+    },
+    "onsetDateTime": "2025-10-28",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S005-C2",
+    "subject": {
+      "reference": "Patient/S005"
+    },
+    "onsetDateTime": "2025-04-02",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S006",
+    "birthDate": "1990-07-23",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S006-C1",
+    "subject": {
+      "reference": "Patient/S006"
+    },
+    "onsetDateTime": "2025-11-10",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S006-C2",
+    "subject": {
+      "reference": "Patient/S006"
+    },
+    "onsetDateTime": "2025-11-10",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S007",
+    "birthDate": "1995-07-25",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S007-C1",
+    "subject": {
+      "reference": "Patient/S007"
+    },
+    "onsetDateTime": "2025-09-09",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S007-C2",
+    "subject": {
+      "reference": "Patient/S007"
+    },
+    "onsetDateTime": "2024-11-19",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S008",
+    "birthDate": "1958-09-27",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S008-C1",
+    "subject": {
+      "reference": "Patient/S008"
+    },
+    "onsetDateTime": "2024-12-28",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S009",
+    "birthDate": "2019-08-16",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S009-C1",
+    "subject": {
+      "reference": "Patient/S009"
+    },
+    "onsetDateTime": "2025-08-01",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S010",
+    "birthDate": "2005-04-11",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S010-C1",
+    "subject": {
+      "reference": "Patient/S010"
+    },
+    "onsetDateTime": "2024-06-24",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S010-C2",
+    "subject": {
+      "reference": "Patient/S010"
+    },
+    "onsetDateTime": "2024-06-24",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S011",
+    "birthDate": "1916-08-20",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S011-C1",
+    "subject": {
+      "reference": "Patient/S011"
+    },
+    "onsetDateTime": "2025-07-20",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S011-C2",
+    "subject": {
+      "reference": "Patient/S011"
+    },
+    "onsetDateTime": "2025-07-20",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S012",
+    "birthDate": "1999-04-25",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S012-C1",
+    "subject": {
+      "reference": "Patient/S012"
+    },
+    "onsetDateTime": "2025-08-28",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S012-C2",
+    "subject": {
+      "reference": "Patient/S012"
+    },
+    "onsetDateTime": "2024-06-30",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S013",
+    "birthDate": "1965-10-21",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S013-C1",
+    "subject": {
+      "reference": "Patient/S013"
+    },
+    "onsetDateTime": "2025-03-05",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S013-C2",
+    "subject": {
+      "reference": "Patient/S013"
+    },
+    "onsetDateTime": "2025-03-05",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S014",
+    "birthDate": "1973-06-10",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S014-C1",
+    "subject": {
+      "reference": "Patient/S014"
+    },
+    "onsetDateTime": "2025-06-22",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S014-C2",
+    "subject": {
+      "reference": "Patient/S014"
+    },
+    "onsetDateTime": "2025-06-22",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S015",
+    "birthDate": "2019-10-28",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S015-C1",
+    "subject": {
+      "reference": "Patient/S015"
+    },
+    "onsetDateTime": "2025-10-13",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S015-C2",
+    "subject": {
+      "reference": "Patient/S015"
+    },
+    "onsetDateTime": "2024-10-07",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S016",
+    "birthDate": "1972-10-22",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S016-C1",
+    "subject": {
+      "reference": "Patient/S016"
+    },
+    "onsetDateTime": "2025-04-20",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S016-C2",
+    "subject": {
+      "reference": "Patient/S016"
+    },
+    "onsetDateTime": "2025-04-20",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S017",
+    "birthDate": "1972-03-20",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S017-C1",
+    "subject": {
+      "reference": "Patient/S017"
+    },
+    "onsetDateTime": "2025-06-02",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S017-C2",
+    "subject": {
+      "reference": "Patient/S017"
+    },
+    "onsetDateTime": "2024-05-20",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S018",
+    "birthDate": "1967-07-25",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S018-C1",
+    "subject": {
+      "reference": "Patient/S018"
+    },
+    "onsetDateTime": "2025-07-01",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S018-C2",
+    "subject": {
+      "reference": "Patient/S018"
+    },
+    "onsetDateTime": "2025-07-01",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S019",
+    "birthDate": "1943-01-29",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S019-C1",
+    "subject": {
+      "reference": "Patient/S019"
+    },
+    "onsetDateTime": "2025-03-01",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S019-C2",
+    "subject": {
+      "reference": "Patient/S019"
+    },
+    "onsetDateTime": "2025-01-21",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S020",
+    "birthDate": "2024-09-12",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S020-C1",
+    "subject": {
+      "reference": "Patient/S020"
+    },
+    "onsetDateTime": "2025-08-21",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S020-C2",
+    "subject": {
+      "reference": "Patient/S020"
+    },
+    "onsetDateTime": "2025-04-10",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S021",
+    "birthDate": "2006-03-30",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S021-C1",
+    "subject": {
+      "reference": "Patient/S021"
+    },
+    "onsetDateTime": "2025-05-30",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S021-C2",
+    "subject": {
+      "reference": "Patient/S021"
+    },
+    "onsetDateTime": "2024-08-08",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S022",
+    "birthDate": "2020-06-26",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S022-C1",
+    "subject": {
+      "reference": "Patient/S022"
+    },
+    "onsetDateTime": "2025-06-13",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S022-C2",
+    "subject": {
+      "reference": "Patient/S022"
+    },
+    "onsetDateTime": "2025-05-22",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S023",
+    "birthDate": "1949-12-12",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S023-C1",
+    "subject": {
+      "reference": "Patient/S023"
+    },
+    "onsetDateTime": "2025-06-09",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S023-C2",
+    "subject": {
+      "reference": "Patient/S023"
+    },
+    "onsetDateTime": "2024-06-03",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S024",
+    "birthDate": "1963-12-09",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S024-C1",
+    "subject": {
+      "reference": "Patient/S024"
+    },
+    "onsetDateTime": "2025-12-29",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S024-C2",
+    "subject": {
+      "reference": "Patient/S024"
+    },
+    "onsetDateTime": "2025-12-22",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S025",
+    "birthDate": "2007-02-04",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S025-C1",
+    "subject": {
+      "reference": "Patient/S025"
+    },
+    "onsetDateTime": "2025-03-30",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S025-C2",
+    "subject": {
+      "reference": "Patient/S025"
+    },
+    "onsetDateTime": "2025-03-30",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S026",
+    "birthDate": "1978-08-04",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S026-C1",
+    "subject": {
+      "reference": "Patient/S026"
+    },
+    "onsetDateTime": "2025-10-09",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S026-C2",
+    "subject": {
+      "reference": "Patient/S026"
+    },
+    "onsetDateTime": "2025-01-03",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S027",
+    "birthDate": "1950-05-20",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S027-C1",
+    "subject": {
+      "reference": "Patient/S027"
+    },
+    "onsetDateTime": "2025-04-12",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S027-C2",
+    "subject": {
+      "reference": "Patient/S027"
+    },
+    "onsetDateTime": "2025-04-12",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S028",
+    "birthDate": "2015-12-20",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S028-C1",
+    "subject": {
+      "reference": "Patient/S028"
+    },
+    "onsetDateTime": "2025-12-28",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S028-C2",
+    "subject": {
+      "reference": "Patient/S028"
+    },
+    "onsetDateTime": "2024-12-22",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S029",
+    "birthDate": "2007-08-03",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S029-C1",
+    "subject": {
+      "reference": "Patient/S029"
+    },
+    "onsetDateTime": "2025-09-26",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S029-C2",
+    "subject": {
+      "reference": "Patient/S029"
+    },
+    "onsetDateTime": "2025-09-26",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S030",
+    "birthDate": "1921-10-21",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S030-C1",
+    "subject": {
+      "reference": "Patient/S030"
+    },
+    "onsetDateTime": "2025-09-19",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S030-C2",
+    "subject": {
+      "reference": "Patient/S030"
+    },
+    "onsetDateTime": "2024-09-13",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S031",
+    "birthDate": "1954-04-29",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S031-C1",
+    "subject": {
+      "reference": "Patient/S031"
+    },
+    "onsetDateTime": "2025-08-28",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S031-C2",
+    "subject": {
+      "reference": "Patient/S031"
+    },
+    "onsetDateTime": "2025-08-28",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S032",
+    "birthDate": "1977-01-30",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S032-C1",
+    "subject": {
+      "reference": "Patient/S032"
+    },
+    "onsetDateTime": "2024-09-22",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S032-C2",
+    "subject": {
+      "reference": "Patient/S032"
+    },
+    "onsetDateTime": "2024-03-10",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S033",
+    "birthDate": "2024-08-26",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S033-C1",
+    "subject": {
+      "reference": "Patient/S033"
+    },
+    "onsetDateTime": "2025-08-04",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S033-C2",
+    "subject": {
+      "reference": "Patient/S033"
+    },
+    "onsetDateTime": "2025-07-24",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S034",
+    "birthDate": "2015-11-26",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S034-C1",
+    "subject": {
+      "reference": "Patient/S034"
+    },
+    "onsetDateTime": "2025-12-04",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S035",
+    "birthDate": "1973-04-02",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S035-C1",
+    "subject": {
+      "reference": "Patient/S035"
+    },
+    "onsetDateTime": "2025-08-22",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S035-C2",
+    "subject": {
+      "reference": "Patient/S035"
+    },
+    "onsetDateTime": "2025-06-16",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S036",
+    "birthDate": "1984-12-24",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S036-C1",
+    "subject": {
+      "reference": "Patient/S036"
+    },
+    "onsetDateTime": "2025-08-19",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S036-C2",
+    "subject": {
+      "reference": "Patient/S036"
+    },
+    "onsetDateTime": "2025-08-19",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S037",
+    "birthDate": "1993-02-24",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S037-C1",
+    "subject": {
+      "reference": "Patient/S037"
+    },
+    "onsetDateTime": "2024-05-08",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S038",
+    "birthDate": "1968-05-28",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S038-C1",
+    "subject": {
+      "reference": "Patient/S038"
+    },
+    "onsetDateTime": "2025-12-23",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S038-C2",
+    "subject": {
+      "reference": "Patient/S038"
+    },
+    "onsetDateTime": "2025-12-23",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S039",
+    "birthDate": "2023-06-02",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S039-C1",
+    "subject": {
+      "reference": "Patient/S039"
+    },
+    "onsetDateTime": "2025-11-14",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S039-C2",
+    "subject": {
+      "reference": "Patient/S039"
+    },
+    "onsetDateTime": "2025-11-07",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S040",
+    "birthDate": "1988-12-21",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S040-C1",
+    "subject": {
+      "reference": "Patient/S040"
+    },
+    "onsetDateTime": "2024-07-10",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S041",
+    "birthDate": "1970-09-18",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S041-C1",
+    "subject": {
+      "reference": "Patient/S041"
+    },
+    "onsetDateTime": "2025-10-17",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S041-C2",
+    "subject": {
+      "reference": "Patient/S041"
+    },
+    "onsetDateTime": "2025-10-17",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S042",
+    "birthDate": "1966-07-05",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S042-C1",
+    "subject": {
+      "reference": "Patient/S042"
+    },
+    "onsetDateTime": "2025-03-25",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S042-C2",
+    "subject": {
+      "reference": "Patient/S042"
+    },
+    "onsetDateTime": "2025-02-26",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S043",
+    "birthDate": "1944-04-23",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S043-C1",
+    "subject": {
+      "reference": "Patient/S043"
+    },
+    "onsetDateTime": "2025-12-28",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S043-C2",
+    "subject": {
+      "reference": "Patient/S043"
+    },
+    "onsetDateTime": "2025-10-19",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S044",
+    "birthDate": "2000-04-11",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S044-C1",
+    "subject": {
+      "reference": "Patient/S044"
+    },
+    "onsetDateTime": "2025-02-25",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S044-C2",
+    "subject": {
+      "reference": "Patient/S044"
+    },
+    "onsetDateTime": "2024-07-16",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S045",
+    "birthDate": "1969-08-24",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S045-C1",
+    "subject": {
+      "reference": "Patient/S045"
+    },
+    "onsetDateTime": "2025-10-12",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S045-C2",
+    "subject": {
+      "reference": "Patient/S045"
+    },
+    "onsetDateTime": "2025-10-12",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S046",
+    "birthDate": "1990-02-20",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S046-C1",
+    "subject": {
+      "reference": "Patient/S046"
+    },
+    "onsetDateTime": "2024-05-07",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S046-C2",
+    "subject": {
+      "reference": "Patient/S046"
+    },
+    "onsetDateTime": "2024-05-07",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S047",
+    "birthDate": "1964-04-18",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S047-C1",
+    "subject": {
+      "reference": "Patient/S047"
+    },
+    "onsetDateTime": "2025-11-22",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S047-C2",
+    "subject": {
+      "reference": "Patient/S047"
+    },
+    "onsetDateTime": "2025-11-22",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S048",
+    "birthDate": "1951-05-23",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S048-C1",
+    "subject": {
+      "reference": "Patient/S048"
+    },
+    "onsetDateTime": "2025-11-12",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S049",
+    "birthDate": "1941-06-20",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S049-C1",
+    "subject": {
+      "reference": "Patient/S049"
+    },
+    "onsetDateTime": "2025-10-31",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S049-C2",
+    "subject": {
+      "reference": "Patient/S049"
+    },
+    "onsetDateTime": "2025-10-24",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S050",
+    "birthDate": "1982-09-21",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S050-C1",
+    "subject": {
+      "reference": "Patient/S050"
+    },
+    "onsetDateTime": "2024-11-07",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S050-C2",
+    "subject": {
+      "reference": "Patient/S050"
+    },
+    "onsetDateTime": "2024-10-01",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S051",
+    "birthDate": "1992-04-12",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S052",
+    "birthDate": "2008-09-27",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S052-C1",
+    "subject": {
+      "reference": "Patient/S052"
+    },
+    "onsetDateTime": "2025-11-15",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S052-C2",
+    "subject": {
+      "reference": "Patient/S052"
+    },
+    "onsetDateTime": "2025-09-22",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S053",
+    "birthDate": "2009-09-30",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S053-C1",
+    "subject": {
+      "reference": "Patient/S053"
+    },
+    "onsetDateTime": "2025-11-12",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S053-C2",
+    "subject": {
+      "reference": "Patient/S053"
+    },
+    "onsetDateTime": "2025-03-17",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S054",
+    "birthDate": "1996-01-29",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S054-C1",
+    "subject": {
+      "reference": "Patient/S054"
+    },
+    "onsetDateTime": "2024-04-08",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S054-C2",
+    "subject": {
+      "reference": "Patient/S054"
+    },
+    "onsetDateTime": "2024-04-08",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S055",
+    "birthDate": "1971-06-03",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S055-C1",
+    "subject": {
+      "reference": "Patient/S055"
+    },
+    "onsetDateTime": "2025-06-26",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S055-C2",
+    "subject": {
+      "reference": "Patient/S055"
+    },
+    "onsetDateTime": "2025-06-26",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S056",
+    "birthDate": "1960-07-22",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S056-C1",
+    "subject": {
+      "reference": "Patient/S056"
+    },
+    "onsetDateTime": "2025-10-17",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S056-C2",
+    "subject": {
+      "reference": "Patient/S056"
+    },
+    "onsetDateTime": "2025-10-17",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S057",
+    "birthDate": "2010-11-10",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S057-C1",
+    "subject": {
+      "reference": "Patient/S057"
+    },
+    "onsetDateTime": "2025-12-17",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S058",
+    "birthDate": "1996-05-08",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S058-C1",
+    "subject": {
+      "reference": "Patient/S058"
+    },
+    "onsetDateTime": "2024-08-28",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S059",
+    "birthDate": "1963-08-07",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S059-C1",
+    "subject": {
+      "reference": "Patient/S059"
+    },
+    "onsetDateTime": "2025-12-17",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S059-C2",
+    "subject": {
+      "reference": "Patient/S059"
+    },
+    "onsetDateTime": "2025-12-17",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S060",
+    "birthDate": "2010-09-12",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S060-C1",
+    "subject": {
+      "reference": "Patient/S060"
+    },
+    "onsetDateTime": "2025-10-19",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S060-C2",
+    "subject": {
+      "reference": "Patient/S060"
+    },
+    "onsetDateTime": "2024-11-25",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S061",
+    "birthDate": "1965-11-16",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S061-C1",
+    "subject": {
+      "reference": "Patient/S061"
+    },
+    "onsetDateTime": "2024-01-02",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S062",
+    "birthDate": "1979-01-28",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S062-C1",
+    "subject": {
+      "reference": "Patient/S062"
+    },
+    "onsetDateTime": "2025-06-22",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S062-C2",
+    "subject": {
+      "reference": "Patient/S062"
+    },
+    "onsetDateTime": "2024-04-21",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S063",
+    "birthDate": "2018-01-11",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S064",
+    "birthDate": "1981-02-25",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S064-C1",
+    "subject": {
+      "reference": "Patient/S064"
+    },
+    "onsetDateTime": "2025-03-12",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S064-C2",
+    "subject": {
+      "reference": "Patient/S064"
+    },
+    "onsetDateTime": "2025-03-12",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S065",
+    "birthDate": "1960-06-23",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S065-C1",
+    "subject": {
+      "reference": "Patient/S065"
+    },
+    "onsetDateTime": "2025-09-18",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S065-C2",
+    "subject": {
+      "reference": "Patient/S065"
+    },
+    "onsetDateTime": "2025-09-18",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S066",
+    "birthDate": "1930-12-09",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S066-C1",
+    "subject": {
+      "reference": "Patient/S066"
+    },
+    "onsetDateTime": "2025-09-02",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S066-C2",
+    "subject": {
+      "reference": "Patient/S066"
+    },
+    "onsetDateTime": "2025-08-19",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S067",
+    "birthDate": "1987-09-29",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S067-C1",
+    "subject": {
+      "reference": "Patient/S067"
+    },
+    "onsetDateTime": "2024-06-04",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S068",
+    "birthDate": "2025-09-09",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S068-C1",
+    "subject": {
+      "reference": "Patient/S068"
+    },
+    "onsetDateTime": "2025-10-14",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S068-C2",
+    "subject": {
+      "reference": "Patient/S068"
+    },
+    "onsetDateTime": "2025-09-09",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S069",
+    "birthDate": "1970-08-23",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S069-C1",
+    "subject": {
+      "reference": "Patient/S069"
+    },
+    "onsetDateTime": "2025-10-06",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S069-C2",
+    "subject": {
+      "reference": "Patient/S069"
+    },
+    "onsetDateTime": "2025-10-06",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S070",
+    "birthDate": "2019-08-25",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S070-C1",
+    "subject": {
+      "reference": "Patient/S070"
+    },
+    "onsetDateTime": "2025-09-09",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S071",
+    "birthDate": "1946-08-19",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S071-C1",
+    "subject": {
+      "reference": "Patient/S071"
+    },
+    "onsetDateTime": "2025-10-06",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S071-C2",
+    "subject": {
+      "reference": "Patient/S071"
+    },
+    "onsetDateTime": "2024-09-30",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S072",
+    "birthDate": "1986-01-23",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S073",
+    "birthDate": "2003-01-08",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S073-C1",
+    "subject": {
+      "reference": "Patient/S073"
+    },
+    "onsetDateTime": "2025-12-09",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S073-C2",
+    "subject": {
+      "reference": "Patient/S073"
+    },
+    "onsetDateTime": "2025-08-21",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S074",
+    "birthDate": "2001-09-18",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S074-C1",
+    "subject": {
+      "reference": "Patient/S074"
+    },
+    "onsetDateTime": "2025-01-21",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S074-C2",
+    "subject": {
+      "reference": "Patient/S074"
+    },
+    "onsetDateTime": "2025-01-09",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S075",
+    "birthDate": "1956-03-06",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S075-C1",
+    "subject": {
+      "reference": "Patient/S075"
+    },
+    "onsetDateTime": "2025-06-24",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S075-C2",
+    "subject": {
+      "reference": "Patient/S075"
+    },
+    "onsetDateTime": "2025-06-24",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S076",
+    "birthDate": "1952-07-27",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S076-C1",
+    "subject": {
+      "reference": "Patient/S076"
+    },
+    "onsetDateTime": "2025-12-07",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S076-C2",
+    "subject": {
+      "reference": "Patient/S076"
+    },
+    "onsetDateTime": "2025-12-07",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S077",
+    "birthDate": "2006-09-01",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S077-C1",
+    "subject": {
+      "reference": "Patient/S077"
+    },
+    "onsetDateTime": "2025-10-31",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S077-C2",
+    "subject": {
+      "reference": "Patient/S077"
+    },
+    "onsetDateTime": "2025-10-31",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S078",
+    "birthDate": "2000-03-31",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S078-C1",
+    "subject": {
+      "reference": "Patient/S078"
+    },
+    "onsetDateTime": "2025-07-30",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S078-C2",
+    "subject": {
+      "reference": "Patient/S078"
+    },
+    "onsetDateTime": "2025-06-06",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S079",
+    "birthDate": "1996-06-03",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S079-C1",
+    "subject": {
+      "reference": "Patient/S079"
+    },
+    "onsetDateTime": "2025-10-20",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S079-C2",
+    "subject": {
+      "reference": "Patient/S079"
+    },
+    "onsetDateTime": "2025-09-29",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S080",
+    "birthDate": "1980-11-27",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S080-C1",
+    "subject": {
+      "reference": "Patient/S080"
+    },
+    "onsetDateTime": "2025-11-28",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S080-C2",
+    "subject": {
+      "reference": "Patient/S080"
+    },
+    "onsetDateTime": "2025-04-24",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S081",
+    "birthDate": "2000-08-05",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S081-C1",
+    "subject": {
+      "reference": "Patient/S081"
+    },
+    "onsetDateTime": "2025-10-25",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S081-C2",
+    "subject": {
+      "reference": "Patient/S081"
+    },
+    "onsetDateTime": "2025-10-11",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S082",
+    "birthDate": "1995-08-05",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S083",
+    "birthDate": "1958-05-25",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S083-C1",
+    "subject": {
+      "reference": "Patient/S083"
+    },
+    "onsetDateTime": "2024-02-18",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S084",
+    "birthDate": "1994-12-07",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S085",
+    "birthDate": "1995-12-09",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S085-C1",
+    "subject": {
+      "reference": "Patient/S085"
+    },
+    "onsetDateTime": "2025-01-25",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S085-C2",
+    "subject": {
+      "reference": "Patient/S085"
+    },
+    "onsetDateTime": "2024-02-24",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S086",
+    "birthDate": "2021-10-20",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S086-C1",
+    "subject": {
+      "reference": "Patient/S086"
+    },
+    "onsetDateTime": "2025-08-13",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S086-C2",
+    "subject": {
+      "reference": "Patient/S086"
+    },
+    "onsetDateTime": "2024-09-25",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S087",
+    "birthDate": "1977-08-20",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S087-C1",
+    "subject": {
+      "reference": "Patient/S087"
+    },
+    "onsetDateTime": "2025-09-13",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S087-C2",
+    "subject": {
+      "reference": "Patient/S087"
+    },
+    "onsetDateTime": "2025-06-04",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S088",
+    "birthDate": "2018-03-18",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S088-C1",
+    "subject": {
+      "reference": "Patient/S088"
+    },
+    "onsetDateTime": "2025-07-22",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S088-C2",
+    "subject": {
+      "reference": "Patient/S088"
+    },
+    "onsetDateTime": "2024-03-03",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S089",
+    "birthDate": "2015-09-13",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S089-C1",
+    "subject": {
+      "reference": "Patient/S089"
+    },
+    "onsetDateTime": "2025-12-07",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S089-C2",
+    "subject": {
+      "reference": "Patient/S089"
+    },
+    "onsetDateTime": "2025-11-21",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S090",
+    "birthDate": "1999-09-04",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S090-C1",
+    "subject": {
+      "reference": "Patient/S090"
+    },
+    "onsetDateTime": "2025-08-28",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S090-C2",
+    "subject": {
+      "reference": "Patient/S090"
+    },
+    "onsetDateTime": "2024-11-09",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S091",
+    "birthDate": "2018-09-06",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S091-C1",
+    "subject": {
+      "reference": "Patient/S091"
+    },
+    "onsetDateTime": "2025-08-28",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S091-C2",
+    "subject": {
+      "reference": "Patient/S091"
+    },
+    "onsetDateTime": "2025-03-03",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S092",
+    "birthDate": "1931-06-15",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S092-C1",
+    "subject": {
+      "reference": "Patient/S092"
+    },
+    "onsetDateTime": "2025-12-22",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S092-C2",
+    "subject": {
+      "reference": "Patient/S092"
+    },
+    "onsetDateTime": "2025-12-22",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S093",
+    "birthDate": "1976-01-08",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S093-C1",
+    "subject": {
+      "reference": "Patient/S093"
+    },
+    "onsetDateTime": "2025-06-05",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S093-C2",
+    "subject": {
+      "reference": "Patient/S093"
+    },
+    "onsetDateTime": "2025-06-05",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S094",
+    "birthDate": "1963-03-30",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S094-C1",
+    "subject": {
+      "reference": "Patient/S094"
+    },
+    "onsetDateTime": "2025-06-07",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S094-C2",
+    "subject": {
+      "reference": "Patient/S094"
+    },
+    "onsetDateTime": "2025-06-07",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S095",
+    "birthDate": "1996-08-18",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S095-C1",
+    "subject": {
+      "reference": "Patient/S095"
+    },
+    "onsetDateTime": "2024-10-27",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S096",
+    "birthDate": "1990-07-27",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S096-C1",
+    "subject": {
+      "reference": "Patient/S096"
+    },
+    "onsetDateTime": "2024-10-11",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S097",
+    "birthDate": "1959-12-16",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S097-C1",
+    "subject": {
+      "reference": "Patient/S097"
+    },
+    "onsetDateTime": "2025-03-28",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S097-C2",
+    "subject": {
+      "reference": "Patient/S097"
+    },
+    "onsetDateTime": "2025-03-20",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S098",
+    "birthDate": "1968-08-08",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S098-C1",
+    "subject": {
+      "reference": "Patient/S098"
+    },
+    "onsetDateTime": "2025-10-30",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S098-C2",
+    "subject": {
+      "reference": "Patient/S098"
+    },
+    "onsetDateTime": "2025-10-30",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S099",
+    "birthDate": "1973-09-05",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S099-C1",
+    "subject": {
+      "reference": "Patient/S099"
+    },
+    "onsetDateTime": "2024-09-25",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S099-C2",
+    "subject": {
+      "reference": "Patient/S099"
+    },
+    "onsetDateTime": "2024-09-18",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Patient",
+    "id": "S100",
+    "birthDate": "1935-12-14",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S100-C1",
+    "subject": {
+      "reference": "Patient/S100"
+    },
+    "onsetDateTime": "2025-11-08",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "S100-C2",
+    "subject": {
+      "reference": "Patient/S100"
+    },
+    "onsetDateTime": "2025-11-01",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "scale"
+        }
+      ]
+    }
+  }
+]

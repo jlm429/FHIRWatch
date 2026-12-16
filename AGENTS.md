@@ -8,7 +8,8 @@ This project uses [metaswarm](https://github.com/dsifry/metaswarm), a multi-agen
 - Reproduce bugs end to end before changing code. For UI work, verify interaction, layout, copy, spacing, responsiveness, and accessibility.
 - Use no em dashes in prose, code comments, documentation, commits, or PR text. Keep agent names out of commit co-author fields.
 - Never read, print, summarize, copy, commit, or expose `.env`, `.env.*`, API keys, tokens, credentials, or service account files. Document required secret variable names only in `.env.example`. Stop and alert the human reviewer if a secret is exposed.
-- The current scope is development environment setup. Application design and implementation require separate direction. Obtain explicit approval before committing or pushing changes or opening a PR.
+- M2 covers synthetic fixtures, loading and verified dataset metadata. Keep work within the authorized milestone in `docs/kickoff/implementation-plan.md`. Obtain explicit approval before committing or pushing changes or opening a PR.
+- Use only synthetic data. Access hospital records through the private FHIR R4 REST interface. Run the write probe only on a dedicated test stack. Keep patient data out of logs and agent inputs.
 
 ## How to Work in This Project
 
@@ -55,7 +56,7 @@ Codex discovers skills by their SKILL.md `name` field. Invoke with `$name` synta
 
 - **TDD is mandatory** -- Write tests first, watch them fail, then implement
 - The initial coverage target is **80%** for lines, branches, functions, and statements. Prioritize tests that exercise requirements, error handling, and meaningful user scenarios. Set higher component-specific targets for critical functionality once architecture and module boundaries are defined.
-- Test runner, coverage tooling, CI, and pre-push hooks are deferred until toolchain selection. The coverage command currently exits with an explanatory failure so it cannot be mistaken for a successful coverage check. Setup-only verification uses direct checks of the generated configuration and installed tools.
+- Use Vitest and V8 coverage via `pnpm test:coverage`. Test untrusted input, failures and recovery. Run the [persistence check](docs/local-development.md#verify-hospital-persistence) for hospital changes. CI and pre-push hooks are not installed.
 
 ## Coverage
 
@@ -150,5 +151,6 @@ Development patterns and standards are documented in `guides/`:
 
 ## Code Quality
 
-- Configure lint, formatting, type checking, and test commands after toolchain selection.
+- Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test:coverage` and `pnpm build` from the workspace root.
+- Before pushing a proposed PR or integrating an updated PR, use a fresh Metaswarm `security-auditor-agent` to check backend input limits, FHIR destinations, service isolation and data exposure in the changed code. Record scope, outcome and findings in BEADS. Recheck subsequent changes. For changes unrelated to the backend, a short impact assessment suffices. This local review relies on agent compliance.
 - Run applicable quality gates before requesting PR approval.

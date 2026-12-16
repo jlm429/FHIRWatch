@@ -1,0 +1,747 @@
+[
+  {
+    "resourceType": "Patient",
+    "id": "P01",
+    "birthDate": "1950-05-08",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "P02",
+    "birthDate": "1959-12-31",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "P03",
+    "birthDate": "1981-01-01",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "P04",
+    "birthDate": "1991-03-10",
+    "gender": "other"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "P05",
+    "birthDate": "1961-01-01",
+    "gender": "unknown"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "P06",
+    "birthDate": "1996-02-29"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "P07",
+    "birthDate": "1945-03-30",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "P08",
+    "birthDate": "1955-07-05",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "P09",
+    "birthDate": "2012-03-13",
+    "gender": "female"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "P10",
+    "birthDate": "1960",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "P11",
+    "birthDate": "2000-06-10",
+    "gender": "male"
+  },
+  {
+    "resourceType": "Patient",
+    "id": "P12",
+    "birthDate": "2009-01-01",
+    "gender": "unknown"
+  },
+  {
+    "resourceType": "Condition",
+    "id": "C01",
+    "subject": {
+      "reference": "Patient/P01"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "diabetes"
+        }
+      ]
+    },
+    "clinicalStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code": "active"
+        }
+      ]
+    },
+    "verificationStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code": "confirmed"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "C02",
+    "subject": {
+      "reference": "Patient/P02"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "diabetes"
+        }
+      ]
+    },
+    "clinicalStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code": "active"
+        }
+      ]
+    },
+    "verificationStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code": "confirmed"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "C02b",
+    "subject": {
+      "reference": "Patient/P02"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "diabetes"
+        }
+      ]
+    },
+    "clinicalStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code": "active"
+        }
+      ]
+    },
+    "verificationStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code": "confirmed"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "C03",
+    "subject": {
+      "reference": "Patient/P03"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "diabetes"
+        }
+      ]
+    },
+    "clinicalStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code": "active"
+        }
+      ]
+    },
+    "verificationStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code": "confirmed"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "C04",
+    "subject": {
+      "reference": "Patient/P04"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "diabetes"
+        }
+      ]
+    },
+    "clinicalStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code": "active"
+        }
+      ]
+    },
+    "verificationStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code": "confirmed"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "C05",
+    "subject": {
+      "reference": "Patient/P05"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "diabetes"
+        }
+      ]
+    },
+    "clinicalStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code": "active"
+        }
+      ]
+    },
+    "verificationStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code": "confirmed"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "C06",
+    "subject": {
+      "reference": "Patient/P06"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "diabetes"
+        }
+      ]
+    },
+    "clinicalStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code": "active"
+        }
+      ]
+    },
+    "verificationStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code": "confirmed"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "C07",
+    "subject": {
+      "reference": "Patient/P07"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "diabetes"
+        }
+      ]
+    },
+    "clinicalStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code": "inactive"
+        }
+      ]
+    },
+    "verificationStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code": "refuted"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "C08",
+    "subject": {
+      "reference": "Patient/P08"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "diabetes"
+        }
+      ]
+    },
+    "clinicalStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code": "resolved"
+        }
+      ]
+    },
+    "verificationStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code": "confirmed"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "C09",
+    "subject": {
+      "reference": "Patient/P09"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/condition",
+          "code": "diabetes"
+        }
+      ]
+    },
+    "verificationStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code": "entered-in-error"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Observation",
+    "id": "O01",
+    "subject": {
+      "reference": "Patient/P01"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "http://loinc.org",
+          "code": "4548-4"
+        }
+      ]
+    },
+    "status": "final",
+    "effectiveDateTime": "2025-01-02",
+    "valueQuantity": {
+      "value": 7.1,
+      "unit": "%",
+      "system": "http://unitsofmeasure.org",
+      "code": "%"
+    }
+  },
+  {
+    "resourceType": "Observation",
+    "id": "O03",
+    "subject": {
+      "reference": "Patient/P03"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "http://loinc.org",
+          "code": "4548-4"
+        }
+      ]
+    },
+    "status": "final",
+    "effectiveDateTime": "2025-04-03",
+    "dataAbsentReason": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/data-absent-reason",
+          "code": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Observation",
+    "id": "O04",
+    "subject": {
+      "reference": "Patient/P04"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "http://loinc.org",
+          "code": "4548-4"
+        }
+      ]
+    },
+    "status": "final",
+    "effectiveDateTime": "2025-01-01",
+    "valueQuantity": {
+      "value": 7.3,
+      "unit": "%",
+      "system": "http://unitsofmeasure.org",
+      "code": "%"
+    }
+  },
+  {
+    "resourceType": "Observation",
+    "id": "O05",
+    "subject": {
+      "reference": "Patient/P05"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "http://loinc.org",
+          "code": "4548-4"
+        }
+      ]
+    },
+    "status": "final",
+    "effectiveDateTime": "2025-06-05",
+    "valueQuantity": {
+      "value": 6.9,
+      "unit": "%",
+      "system": "http://unitsofmeasure.org",
+      "code": "%"
+    }
+  },
+  {
+    "resourceType": "Observation",
+    "id": "O05b",
+    "subject": {
+      "reference": "Patient/P05"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "http://loinc.org",
+          "code": "4548-4"
+        }
+      ]
+    },
+    "status": "amended",
+    "effectiveDateTime": "2026-01-01",
+    "valueQuantity": {
+      "value": 6.8,
+      "unit": "%",
+      "system": "http://unitsofmeasure.org",
+      "code": "%"
+    }
+  },
+  {
+    "resourceType": "Observation",
+    "id": "O06",
+    "subject": {
+      "reference": "Patient/P06"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "http://loinc.org",
+          "code": "4548-4"
+        }
+      ]
+    },
+    "status": "preliminary",
+    "effectiveDateTime": "2025-12-31",
+    "valueQuantity": {
+      "value": 7.2,
+      "unit": "%",
+      "system": "http://unitsofmeasure.org",
+      "code": "%"
+    }
+  },
+  {
+    "resourceType": "Medication",
+    "id": "MA",
+    "code": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/product",
+          "code": "product-a"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "MedicationRequest",
+    "id": "R01",
+    "subject": {
+      "reference": "Patient/P01"
+    },
+    "status": "completed",
+    "intent": "order",
+    "authoredOn": "2025-01-01T19:00:00-05:00",
+    "medicationCodeableConcept": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/product",
+          "code": "product-a"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "MedicationRequest",
+    "id": "R01b",
+    "subject": {
+      "reference": "Patient/P01"
+    },
+    "status": "active",
+    "intent": "order",
+    "authoredOn": "2025-12-02",
+    "medicationReference": {
+      "reference": "Medication/MA"
+    }
+  },
+  {
+    "resourceType": "MedicationRequest",
+    "id": "R02",
+    "subject": {
+      "reference": "Patient/P02"
+    },
+    "status": "completed",
+    "intent": "order",
+    "authoredOn": "2024-01-01",
+    "medicationCodeableConcept": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/product",
+          "code": "product-a"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "MedicationRequest",
+    "id": "R03",
+    "subject": {
+      "reference": "Patient/P03"
+    },
+    "status": "cancelled",
+    "intent": "order",
+    "authoredOn": "2025-08-01",
+    "medicationCodeableConcept": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/product",
+          "code": "product-a"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "MedicationRequest",
+    "id": "R05",
+    "subject": {
+      "reference": "Patient/P05"
+    },
+    "status": "active",
+    "intent": "order",
+    "authoredOn": "2025-07-01",
+    "medicationReference": {
+      "reference": "Medication/MA"
+    }
+  },
+  {
+    "resourceType": "MedicationRequest",
+    "id": "R07",
+    "subject": {
+      "reference": "Patient/P07"
+    },
+    "status": "active",
+    "intent": "order",
+    "authoredOn": "2025-10-01",
+    "medicationReference": {
+      "reference": "Medication/MA"
+    }
+  },
+  {
+    "resourceType": "MedicationRequest",
+    "id": "R08",
+    "subject": {
+      "reference": "Patient/P08"
+    },
+    "status": "on-hold",
+    "intent": "order",
+    "authoredOn": "2025-06-12",
+    "medicationCodeableConcept": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/product",
+          "code": "product-a"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "MedicationRequest",
+    "id": "R10",
+    "subject": {
+      "reference": "Patient/P10"
+    },
+    "status": "completed",
+    "intent": "order",
+    "authoredOn": "2026-01-01",
+    "medicationCodeableConcept": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/product",
+          "code": "product-a"
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "Immunization",
+    "id": "I04",
+    "patient": {
+      "reference": "Patient/P04"
+    },
+    "vaccineCode": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/vaccine",
+          "code": "vaccine-a"
+        }
+      ]
+    },
+    "status": "completed",
+    "occurrenceDateTime": "2024-05-03"
+  },
+  {
+    "resourceType": "Immunization",
+    "id": "I06",
+    "patient": {
+      "reference": "Patient/P06"
+    },
+    "vaccineCode": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/vaccine",
+          "code": "vaccine-a"
+        }
+      ]
+    },
+    "status": "not-done",
+    "occurrenceDateTime": "2025-04-06",
+    "statusReason": {
+      "text": "Postponed in this simulation"
+    }
+  },
+  {
+    "resourceType": "Immunization",
+    "id": "I06b",
+    "patient": {
+      "reference": "Patient/P06"
+    },
+    "vaccineCode": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/vaccine",
+          "code": "vaccine-a"
+        }
+      ]
+    },
+    "status": "completed",
+    "occurrenceDateTime": "2025-09-06"
+  },
+  {
+    "resourceType": "Immunization",
+    "id": "I09",
+    "patient": {
+      "reference": "Patient/P09"
+    },
+    "vaccineCode": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/vaccine",
+          "code": "vaccine-a"
+        }
+      ]
+    },
+    "status": "not-done",
+    "occurrenceDateTime": "2025-05-09",
+    "statusReason": {
+      "text": "Postponed in this simulation"
+    }
+  },
+  {
+    "resourceType": "Immunization",
+    "id": "I12",
+    "patient": {
+      "reference": "Patient/P12"
+    },
+    "vaccineCode": {
+      "coding": [
+        {
+          "system": "https://fhirwatch.example/synthetic/vaccine",
+          "code": "vaccine-a"
+        }
+      ]
+    },
+    "status": "entered-in-error",
+    "occurrenceDateTime": "2025-03-28"
+  }
+]

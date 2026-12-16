@@ -1,0 +1,263 @@
+@import "tailwindcss";
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: #102e40;
+  background: #f5f8fa;
+  --line: #dce6ea;
+}
+.frame {
+  width: min(1080px, 90%);
+  margin-inline: auto;
+}
+.brand {
+  font-size: 1.45rem;
+  font-weight: 750;
+  letter-spacing: -0.055em;
+}
+.safety {
+  font-size: 0.85rem;
+  color: #885407;
+  background: #fff6df;
+  border: 1px solid #f7e3b5;
+}
+.safety svg {
+  width: 16px;
+  height: 16px;
+}
+main {
+  padding-block: clamp(25px, 5vw, 60px);
+}
+.hero,
+.panels section {
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 5px #14384804;
+  border-radius: 20px;
+}
+.hero {
+  background: linear-gradient(110deg, #fff 20%, #eefaf8 64%, #d9f2ee);
+  border-color: #c9e5e2;
+  --status: #08736b;
+}
+.hero[data-state="offline"] {
+  --status: #aa4323;
+}
+.hero[data-state="checking"] {
+  --status: #345d85;
+}
+.copy {
+  padding: clamp(30px, 4.8vw, 61px);
+  padding-right: 0;
+  width: 59%;
+}
+.label {
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--status);
+}
+.label:before {
+  content: "";
+  margin-inline: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 11%, transparent);
+}
+h1 {
+  font-weight: 700;
+  letter-spacing: -0.052em;
+  font-size: clamp(2rem, 4.1vw, 3.35rem);
+  line-height: 1.12;
+  margin-block: 20px 15px;
+}
+.description {
+  max-width: 46ch;
+  font-size: 1.07rem;
+  color: #435c6e;
+  line-height: 1.6;
+}
+.actions {
+  margin-top: 30px;
+}
+button {
+  background: #066e6a;
+  color: white;
+  border-radius: 10px;
+  padding: 13px 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+button:hover {
+  background: #075754;
+}
+button:active {
+  background: #12443f;
+}
+button:focus-visible {
+  outline: 3px solid #185cae;
+  outline-offset: 4px;
+}
+button[aria-disabled="true"] {
+  background: #486c75;
+  cursor: progress;
+}
+.actions svg {
+  width: 17px;
+  height: 17px;
+}
+.hospital {
+  z-index: -1;
+  position: absolute;
+  width: 46%;
+  height: 100%;
+  top: 0;
+  right: 0;
+  mask-image: linear-gradient(to right, transparent, #000 14%);
+}
+.panels {
+  margin-top: 24px;
+}
+.panels section {
+  background: white;
+  padding: clamp(21px, 2.8vw, 32px);
+}
+h2 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 1.15rem;
+  letter-spacing: -0.025em;
+  font-weight: 650;
+  margin-bottom: 11px;
+}
+h2 svg {
+  color: #087c79;
+  width: 21px;
+  height: 21px;
+}
+dl > div,
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 16px;
+  font-size: 0.95rem;
+  gap: 8px;
+}
+dl > div:last-child {
+  padding-bottom: 0;
+}
+dl > div + div,
+li + li {
+  border-top: 1px solid #e6edf0;
+}
+dt,
+li time {
+  color: #566b7a;
+}
+dd {
+  font-weight: 600;
+  text-align: right;
+}
+time,
+.duration {
+  font-variant-numeric: tabular-nums;
+}
+.duration {
+  margin-left: auto;
+  margin-right: 4%;
+  color: #566b7a;
+}
+.success,
+.failure {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.success {
+  color: #06735e;
+}
+.failure {
+  color: #a13e23;
+}
+.success svg,
+.failure svg {
+  padding: 2px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 12%, white);
+  stroke-width: 3;
+}
+.note {
+  padding-top: 16px;
+  border-top: 1px solid #e6edf0;
+  color: #566b7a;
+}
+@media (max-width: 767px) {
+  .hero {
+    background: linear-gradient(147deg, #fff 22%, #e0f5f2);
+  }
+  .copy {
+    width: 100%;
+    padding: 26px 22px 0;
+  }
+  .hospital {
+    position: relative;
+    height: 180px;
+    width: 100%;
+    margin-block: 6px;
+    mask-image: none;
+  }
+  .description {
+    font-size: 1rem;
+  }
+  .actions {
+    margin-top: 20px;
+  }
+  .panels {
+    margin-top: 18px;
+  }
+  .brand {
+    font-size: 1.2rem;
+    gap: 7px;
+  }
+  .brand svg {
+    width: 30px;
+    height: 30px;
+  }
+  .safety {
+    font-size: 0.78rem;
+    padding: 6px 9px;
+    gap: 4px;
+  }
+  li {
+    font-size: 0.87rem;
+    flex-wrap: wrap;
+  }
+  .duration {
+    margin-right: 0;
+  }
+}
+@media (max-width: 380px) {
+  .safety svg {
+    display: none;
+  }
+  h1 {
+    font-size: 1.7rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button[aria-disabled="true"] svg {
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

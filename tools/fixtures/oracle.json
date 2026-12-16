@@ -1,0 +1,107 @@
+{
+  "conditionOver65": {
+    "eligible": ["P01", "P02", "P07", "P08"],
+    "matched": ["P01", "P02"],
+    "uncertain": [],
+    "uncertainEligibility": ["P10"],
+    "excluded": ["P03", "P04", "P05", "P06", "P07", "P08", "P09", "P11", "P12"],
+    "groups": {
+      "female": { "matched": 1, "eligible": 2, "uncertain": 0 },
+      "male": { "matched": 1, "eligible": 2, "uncertain": 0 }
+    }
+  },
+  "orderOver65": {
+    "eligible": ["P01", "P02", "P07", "P08"],
+    "matched": ["P01", "P02", "P07"],
+    "uncertain": ["P08"],
+    "uncertainEligibility": ["P10"],
+    "excluded": ["P03", "P04", "P05", "P06", "P09", "P11", "P12"],
+    "groups": {
+      "female": { "matched": 1, "eligible": 2, "uncertain": 1 },
+      "male": { "matched": 2, "eligible": 2, "uncertain": 0 }
+    }
+  },
+  "hba1cGap": {
+    "eligible": ["P01", "P02", "P03", "P04", "P05", "P06"],
+    "matched": ["P02", "P04"],
+    "uncertain": ["P03", "P06"],
+    "uncertainEligibility": [],
+    "excluded": ["P01", "P05", "P07", "P08", "P09", "P10", "P11", "P12"],
+    "groups": {
+      "18-44": { "matched": 1, "eligible": 2, "uncertain": 1 },
+      "45-64": { "matched": 0, "eligible": 1, "uncertain": 1 },
+      "65+": { "matched": 1, "eligible": 3, "uncertain": 0 }
+    }
+  },
+  "prevalence": {
+    "eligible": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12"
+    ],
+    "matched": ["P01", "P02", "P03", "P04", "P05", "P06"],
+    "uncertain": [],
+    "uncertainEligibility": [],
+    "excluded": ["P07", "P08", "P09", "P10", "P11", "P12"],
+    "groups": {
+      "female": { "matched": 2, "eligible": 4, "uncertain": 0 },
+      "male": { "matched": 1, "eligible": 4, "uncertain": 0 },
+      "other": { "matched": 1, "eligible": 1, "uncertain": 0 },
+      "unknown": { "matched": 1, "eligible": 2, "uncertain": 0 },
+      "missing": { "matched": 1, "eligible": 1, "uncertain": 0 }
+    },
+    "ageBand": {
+      "0-17": { "matched": 0, "eligible": 2, "uncertain": 0 },
+      "18-44": { "matched": 2, "eligible": 3, "uncertain": 0 },
+      "45-64": { "matched": 1, "eligible": 1, "uncertain": 0 },
+      "65+": { "matched": 3, "eligible": 5, "uncertain": 0 },
+      "unknown": { "matched": 0, "eligible": 1, "uncertain": 0 }
+    }
+  },
+  "recall": {
+    "eligible": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12"
+    ],
+    "matched": ["P01", "P05", "P07", "P10"],
+    "uncertain": ["P08"],
+    "uncertainEligibility": [],
+    "excluded": ["P02", "P03", "P04", "P06", "P09", "P11", "P12"],
+    "groups": {
+      "all": { "matched": 4, "eligible": 12, "uncertain": 1 }
+    }
+  },
+  "outbreak": {
+    "eligible": ["P04", "P06", "P09", "P11", "P12"],
+    "matched": ["P09", "P11", "P12"],
+    "uncertain": [],
+    "uncertainEligibility": ["P10"],
+    "excluded": ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08"],
+    "groups": {
+      "female": { "matched": 1, "eligible": 1, "uncertain": 0 },
+      "male": { "matched": 1, "eligible": 1, "uncertain": 0 },
+      "other": { "matched": 0, "eligible": 1, "uncertain": 0 },
+      "unknown": { "matched": 1, "eligible": 1, "uncertain": 0 },
+      "missing": { "matched": 0, "eligible": 1, "uncertain": 0 }
+    }
+  }
+}
