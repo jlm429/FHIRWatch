@@ -1,16 +1,5 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type RefObject,
-} from "react";
-import {
-  gapQuery,
-  querySchema,
-  rosterQuery,
-  type Query,
-} from "@fhirwatch/domain";
+import { useCallback, useEffect, useState, type RefObject } from "react";
+import { querySchema } from "@fhirwatch/domain";
 import {
   runQuery,
   type Catalog,
@@ -18,6 +7,7 @@ import {
   type Result,
 } from "./run-client";
 import { Results, SearchTrace } from "./results";
+import { Editor, initialDraft, type Draft } from "./editor";
 import { Hospital } from "./hospital";
 
 type Run =
@@ -35,14 +25,17 @@ type Controls = {
 
 export function Explorer({ catalog, active, started, onRunning }: Controls) {
   const { dataset } = catalog;
-  const [gap, setGap] = useState(false);
-  const [months, setMonths] = useState("12");
+  const [explore, setExplore] = useState(() => initialDraft(catalog));
+  const [eventDraft, setEventDraft] = useState(() =>
+    initialDraft(catalog, "recall", true),
+  );
+  const [simulation, setSimulation] = useState(false);
+  const draft = simulation ? eventDraft : explore;
+  const { query, provenance } = draft;
+  const roster = "everyone" in query.population && "everyone" in query.criteria;
   const [run, setRun] = useState<Run>({ state: "idle" });
-  const field = useRef<HTMLInputElement>(null);
+
   const running = run.state === "running";
-  const query = gap
-    ? gapQuery(dataset.asOf, Number(months))
-    : rosterQuery(dataset.asOf);
   const valid = querySchema(
     dataset.asOf,
     dataset.historyStart,
@@ -50,7 +43,7 @@ export function Explorer({ catalog, active, started, onRunning }: Controls) {
   ).safeParse(query);
 
   const submit = useCallback(
-    async (query: Query) => {
+    async ({ query, provenance }: Draft) => {
       if (active.current) return;
       const controller = new AbortController();
       active.current = controller;
@@ -68,6 +61,7 @@ export function Explorer({ catalog, active, started, onRunning }: Controls) {
               setRun({ state: "running", progress });
             }
           },
+          provenance,
         );
         if (active.current === controller)
           setRun({ state: "complete", result, stale: false });
@@ -92,18 +86,28 @@ export function Explorer({ catalog, active, started, onRunning }: Controls) {
   useEffect(() => {
     if (started.current !== dataset.digest) {
       started.current = dataset.digest;
-      void submit(rosterQuery(dataset.asOf));
+      void submit(initialDraft(catalog));
     }
-  }, [started, dataset, submit]);
+  }, [started, dataset, submit, catalog]);
 
-  function change(useGap: boolean, value: string) {
-    setGap(useGap);
-    setMonths(value);
+  function invalidate() {
     setRun(
       run.state === "complete" ? { ...run, stale: true } : { state: "idle" },
     );
   }
 
+  function switchMode(next: boolean, copy = false) {
+    if (next === simulation) return;
+    if (copy) setExplore(eventDraft);
+    setSimulation(next);
+    invalidate();
+  }
+
+  function change(next: Draft) {
+    if (simulation) setEventDraft(next);
+    else setExplore(next);
+    invalidate();
+  }
   const announcement =
     run.state === "complete"
       ? run.stale
@@ -115,7 +119,7 @@ export function Explorer({ catalog, active, started, onRunning }: Controls) {
           ? "Run to see results."
           : run.state === "failed"
             ? "Search incomplete"
-            : gap
+            : !roster
               ? "Running query"
               : "Loading roster";
 
@@ -124,12 +128,19 @@ export function Explorer({ catalog, active, started, onRunning }: Controls) {
       <aside>
         <form
           className="card editor"
+          id="query-editor"
+          tabIndex={-1}
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
             if (running) return;
-            if (valid.success) void submit(valid.data);
-            else field.current?.focus();
+            if (valid.success) void submit({ query: valid.data, provenance });
+            else
+              event.currentTarget
+                .querySelector<HTMLElement>(
+                  '[aria-invalid="true"],#invalid-query',
+                )
+                ?.focus();
           }}
         >
           <div className="card-title">
@@ -138,71 +149,29 @@ export function Explorer({ catalog, active, started, onRunning }: Controls) {
               className="text-button"
               type="button"
               disabled={running}
-              onClick={() => change(false, "12")}
+              onClick={() =>
+                change(
+                  initialDraft(
+                    catalog,
+                    simulation ? "recall" : "roster",
+                    simulation,
+                  ),
+                )
+              }
             >
               Reset
             </button>
           </div>
-          <fieldset disabled={running}>
-            <legend>Preset</legend>
-            <label className="choice">
-              <input
-                type="radio"
-                name="preset"
-                checked={!gap}
-                onChange={() => change(false, months)}
-              />
-              All patients
-            </label>
-            {catalog.gap && (
-              <label className="choice">
-                <input
-                  type="radio"
-                  name="preset"
-                  checked={gap}
-                  onChange={() => change(true, months)}
-                />
-                Diabetes · HbA1c record gap
-              </label>
-            )}
-            {gap && (
-              <>
-                <label className="months">
-                  Lookback (months)
-                  <input
-                    ref={field}
-                    value={months}
-                    type="number"
-                    min="1"
-                    max="24"
-                    required
-                    aria-invalid={!valid.success}
-                    aria-describedby={!valid.success ? "invalid" : undefined}
-                    onChange={(event) => change(true, event.target.value)}
-                  />
-                </label>
-                {!valid.success && (
-                  <p className="failure" id="invalid">
-                    Enter a whole number from 1 to 24 months.
-                  </p>
-                )}
-              </>
-            )}
+          <fieldset className="qb" disabled={running}>
+            <Editor
+              catalog={catalog}
+              draft={draft}
+              change={change}
+              simulation={simulation}
+              switchMode={switchMode}
+              normalized={valid.data}
+            />
           </fieldset>
-          <div className="preview">
-            <h3>Criteria</h3>
-            <p>
-              {gap
-                ? "Active, confirmed diabetes with no qualifying HbA1c record in the selected period."
-                : "Everyone in the verified synthetic dataset."}
-            </p>
-            {valid.success && (
-              <details>
-                <summary>Show query JSON</summary>
-                <pre>{JSON.stringify(valid.data, null, 2)}</pre>
-              </details>
-            )}
-          </div>
           <button
             className="run"
             type={running ? "button" : "submit"}

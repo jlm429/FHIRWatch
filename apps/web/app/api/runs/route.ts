@@ -1,8 +1,21 @@
-import { evaluate, querySchema, type Query } from "@fhirwatch/domain";
+import {
+  evaluate,
+  querySchema,
+  rosterQuery,
+  type Query,
+  type Expression,
+} from "@fhirwatch/domain";
 import { profile, digest } from "../../../../../tools/fixtures/profile";
 import { scan } from "../../../../../tools/fixtures/scan";
 import { localRequest } from "../source";
-import { maxStreamBytes, type Progress, type Result } from "../../run-contract";
+import {
+  resourceTypes,
+  envelope,
+  type Provenance,
+  maxStreamBytes,
+  type Progress,
+  type Result,
+} from "../../run-contract";
 
 const headers = { "Cache-Control": "no-store" };
 const maxInput = 16 * 1024;
@@ -76,17 +89,39 @@ export async function POST(request: Request) {
     return reject(503, "UNAVAILABLE");
   }
   const { summary, catalog } = source;
-  const parsed = querySchema(
+  const wrapped =
+    input.data && typeof input.data === "object" && "query" in input.data;
+  const payload = wrapped ? envelope.safeParse(input.data) : null;
+  if (payload && !payload.success) return reject(400, "INVALID_PROVENANCE");
+  const provenance = payload?.data.provenance;
+  const schema = querySchema(
     summary.asOf,
     summary.historyStart,
     catalog.presets.some((p) => p.id === "hba1cGap"),
-  ).safeParse(input.data);
+  );
+  const parsed = schema.safeParse(payload ? payload.data.query : input.data);
   if (!parsed.success)
     return reject(
       400,
       "INVALID_QUERY",
       parsed.error.issues.map(({ path, code }) => ({ path, code })),
     );
+  if (provenance) {
+    const original =
+      provenance.templateId === "roster"
+        ? rosterQuery(summary.asOf)
+        : catalog.presets.find(
+            (p) =>
+              p.id === provenance.templateId &&
+              p.revision === provenance.revision,
+          )?.query;
+    if (!original) return reject(400, "UNAVAILABLE_PRESET");
+    if (!provenance.edited) {
+      const canonical = schema.safeParse(original);
+      if (!canonical.success || digest(canonical.data) !== digest(parsed.data))
+        return reject(400, "INVALID_PROVENANCE");
+    }
+  }
   if (active) return reject(429, "BUSY");
   active = true;
   const cancel = new AbortController();
@@ -97,9 +132,11 @@ export async function POST(request: Request) {
   ]);
   const body = new ReadableStream<Uint8Array>({
     start(controller) {
-      void execute(parsed.data, source, signal, controller).finally(() => {
-        active = false;
-      });
+      void execute(parsed.data, source, signal, controller, provenance).finally(
+        () => {
+          active = false;
+        },
+      );
     },
     cancel() {
       cancel.abort();
@@ -114,11 +151,43 @@ export async function POST(request: Request) {
   });
 }
 
+// A validated draft chooses typed rules only. The server owns the scan order
+// and the finite mapping to hospital collections, including reference targets.
+function collections(query: Query) {
+  const needed = new Set<string>(["Patient"]);
+  function visit(expression: Expression) {
+    if ("everyone" in expression) return;
+    for (const rule of "all" in expression ? expression.all : expression.any) {
+      if (!("kind" in rule)) visit(rule);
+      else
+        switch (rule.kind) {
+          case "condition":
+            needed.add("Condition");
+            break;
+          case "observation":
+            needed.add("Observation");
+            break;
+          case "medicationOrder":
+            needed.add("Medication");
+            needed.add("MedicationRequest");
+            break;
+          case "immunization":
+            needed.add("Immunization");
+            break;
+        }
+    }
+  }
+  visit(query.population);
+  visit(query.criteria);
+  return resourceTypes.filter((type) => needed.has(type));
+}
+
 async function execute(
   query: Query,
   source: ReturnType<typeof profile>,
   signal: AbortSignal,
   controller: ReadableStreamDefaultController<Uint8Array>,
+  provenance?: Provenance,
 ) {
   const start = performance.now();
   const runId = crypto.randomUUID();
@@ -135,10 +204,7 @@ async function execute(
   try {
     signal.throwIfAborted();
     report();
-    const types =
-      "everyone" in query.population
-        ? ["Patient"]
-        : ["Patient", "Condition", "Observation"];
+    const types = collections(query);
     const records = await scan(
       source.resources,
       types,
@@ -147,12 +213,7 @@ async function execute(
         signal.throwIfAborted();
         state.trace = state.trace.filter((t) => t.resource !== entry.resource);
         const resource = types.find((type) => type === entry.resource);
-        if (
-          resource !== "Patient" &&
-          resource !== "Condition" &&
-          resource !== "Observation"
-        )
-          throw new Error("Unexpected search");
+        if (!resource) throw new Error("Unexpected search");
         state.trace.push({ ...entry, resource });
         state.pages = state.trace.reduce((n, t) => n + t.pages, 0);
         report();
@@ -174,7 +235,8 @@ async function execute(
       queryDigest: digest(query),
       datasetDigest: source.summary.digest,
       terminologyDigest: source.catalog.terminologyDigest,
-      engine: "fhirwatch/1",
+      engine: "fhirwatch/2",
+      ...(provenance ? { provenance } : {}),
       elapsedMs: Math.round(performance.now() - start),
     };
     signal.throwIfAborted();

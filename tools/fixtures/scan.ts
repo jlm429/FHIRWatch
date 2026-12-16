@@ -5,6 +5,7 @@ import {
   content,
   key,
   searchPages,
+  types as supported,
   validateFixture,
   type Resource,
 } from "./snapshot.ts";
@@ -24,9 +25,7 @@ export async function scan(
   check(
     types.includes("Patient") &&
       new Set(types).size === types.length &&
-      types.every((type) =>
-        ["Patient", "Condition", "Observation"].includes(type),
-      ),
+      types.every((type) => supported.includes(type)),
   );
   const expected = resources.filter((r) => types.includes(r.resourceType));
   validateFixture(expected);

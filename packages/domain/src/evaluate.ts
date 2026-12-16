@@ -1,5 +1,21 @@
 import { z } from "zod";
-import { intervalFor, type Query } from "./query";
+import {
+  intervalFor,
+  isGapQuery,
+  type Query,
+  type Expression,
+  type Leaf,
+} from "./query";
+import {
+  inspectRecord,
+  resourceFor,
+  vocabulary,
+  windowFor,
+  type Finding,
+  type Resource,
+  type Rule,
+  type Vocabulary,
+} from "./findings";
 
 const count = z.int().nonnegative();
 const totals = { matched: count, eligible: count, unknown: count };
@@ -7,7 +23,10 @@ const row = z.strictObject({
   id: z.string().min(1),
   age: count.nullable(),
   gender: z.string().nullable(),
+  group: z.string().min(1),
   status: z.enum([
+    "match",
+    "miss",
     "roster",
     "gap",
     "unclear",
@@ -37,34 +56,6 @@ export const evaluationSchema = z.strictObject({
 });
 export type Evaluation = z.infer<typeof evaluationSchema>;
 type Row = z.infer<typeof row>;
-type Resource = { resourceType: string; id: string; [key: string]: unknown };
-type Interval = ReturnType<typeof intervalFor>;
-
-const coding = z.object({ system: z.string().min(1), code: z.string().min(1) });
-const codes = z.array(coding).min(1);
-const vocabulary = z.object({
-  "diabetes.v1": z.object({ codes }),
-  "hba1c.v1": z.object({ codes, units: codes }),
-});
-type Vocabulary = z.infer<typeof vocabulary>;
-const concept = z.object({ coding: z.array(z.unknown()) });
-function hasCode(value: unknown, allowed: z.infer<typeof codes>) {
-  const parsed = concept.safeParse(value);
-  return (
-    parsed.success &&
-    parsed.data.coding.some((item) => {
-      const candidate = coding.safeParse(item);
-      return (
-        candidate.success &&
-        allowed.some(
-          ({ system, code }) =>
-            candidate.data.system === system && candidate.data.code === code,
-        )
-      );
-    })
-  );
-}
-
 function pointer(r: Resource, detail: string) {
   const { versionId } = z
     .object({ versionId: z.string().min(1) })
@@ -95,144 +86,8 @@ function ageBand(age: number | null) {
   return "65+";
 }
 
-type Finding = { state: "yes" | "no" | "unknown" | "older"; detail: string };
-function condition(r: Resource, sets: Vocabulary): Finding {
-  const verification = (code: string) =>
-    hasCode(r.verificationStatus, [
-      {
-        system: "http://terminology.hl7.org/CodeSystem/condition-ver-status",
-        code,
-      },
-    ]);
-  const clinical = (code: string) =>
-    hasCode(r.clinicalStatus, [
-      {
-        system: "http://terminology.hl7.org/CodeSystem/condition-clinical",
-        code,
-      },
-    ]);
-  if (verification("refuted"))
-    return { state: "no", detail: "Condition refuted" };
-  if (verification("entered-in-error"))
-    return { state: "no", detail: "Condition entered in error" };
-  if (clinical("resolved") || clinical("inactive") || clinical("remission"))
-    return { state: "no", detail: "Condition no longer active" };
-  if (!hasCode(r.code, sets["diabetes.v1"].codes))
-    return { state: "unknown", detail: "Unrecognized condition code" };
-  if (!clinical("active") || !verification("confirmed"))
-    return { state: "unknown", detail: "Unclear diabetes status" };
-  return { state: "yes", detail: "Active, confirmed diabetes" };
-}
-
-const instant = z.iso.datetime({ offset: true });
-function observation(r: Resource, sets: Vocabulary, window: Interval): Finding {
-  if (r.status === "cancelled" || r.status === "entered-in-error")
-    return { state: "no", detail: "Observation cancelled or entered in error" };
-  const raw = r.effectiveDateTime;
-  let day: string | undefined;
-  if (typeof raw === "string") {
-    if (z.iso.date().safeParse(raw).success) day = raw;
-    else if (instant.safeParse(raw).success)
-      day = new Date(raw).toISOString().slice(0, 10);
-    else if (/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(raw)) {
-      // Partial dates are useful only to prove a record lies outside the window.
-      if (raw < window.start.slice(0, raw.length))
-        return { state: "no", detail: "Before window (" + raw + ")" };
-      if (raw.padEnd(10, "-01") >= window.endExclusive)
-        return { state: "no", detail: "After window (" + raw + ")" };
-    }
-  }
-  if (!day) return { state: "unknown", detail: "Unclear observation date" };
-  if (day >= window.endExclusive)
-    return { state: "no", detail: "After window (" + day + ")" };
-  const result = labResult(r, sets, day);
-  if (day < window.start)
-    return {
-      state: result.state === "yes" ? "older" : "no",
-      detail: "Before window · " + result.detail,
-    };
-  return result;
-}
-
-function labResult(r: Resource, sets: Vocabulary, day: string): Finding {
-  const lab = sets["hba1c.v1"];
-  if (!hasCode(r.code, lab.codes))
-    return {
-      state: "unknown",
-      detail: "Unrecognized observation code on " + day,
-    };
-  if (
-    r.status !== "final" &&
-    r.status !== "corrected" &&
-    r.status !== "amended"
-  ) {
-    return {
-      state: "unknown",
-      detail:
-        (r.status === "preliminary"
-          ? "Preliminary result"
-          : "Unconfirmed result") +
-        " on " +
-        day,
-    };
-  }
-  const quantity = z.object({ value: z.number() }).safeParse(r.valueQuantity);
-  if (r.dataAbsentReason !== undefined || !quantity.success)
-    return { state: "unknown", detail: "Missing result on " + day };
-  if (!hasCode({ coding: [r.valueQuantity] }, lab.units))
-    return { state: "unknown", detail: "Unrecognized unit on " + day };
-  return { state: "yes", detail: "HbA1c " + r.status + " on " + day };
-}
-
-// A definite fact wins over ambiguous records. Missing facts can establish a
-// gap only after the caller has verified every required collection.
-function strongest(findings: Finding[]) {
-  return (
-    findings.find((f) => f.state === "yes") ??
-    findings.find((f) => f.state === "unknown")
-  );
-}
-
-function classify(
-  records: Resource[],
-  sets: Vocabulary,
-  window: Interval,
-  evidence: Row["evidence"],
-): Pick<Row, "status" | "reason"> {
-  const conditions: Finding[] = [];
-  const labs: Finding[] = [];
-  for (const r of records) {
-    const isCondition = r.resourceType === "Condition";
-    const finding = isCondition
-      ? condition(r, sets)
-      : observation(r, sets, window);
-    (isCondition ? conditions : labs).push(finding);
-    evidence.push(pointer(r, finding.detail));
-  }
-  const population = strongest(conditions);
-  if (!population)
-    return {
-      status: "excluded",
-      reason: "No active, confirmed diabetes record",
-    };
-  if (population.state === "unknown")
-    return { status: "uncertainEligibility", reason: population.detail };
-  const result = strongest(labs);
-  if (result)
-    return {
-      status: result.state === "yes" ? "recorded" : "unclear",
-      reason: result.detail,
-    };
-  const older = labs.some((f) => f.state === "older");
-  return {
-    status: "gap",
-    reason: older ? "Only older result" : "No matching HbA1c record",
-  };
-}
-
 function summarize(
   rows: Row[],
-  groupBy: Query["groupBy"],
 ): Pick<
   Evaluation,
   "eligible" | "unknown" | "matched" | "uncertainEligibility" | "groups"
@@ -250,7 +105,7 @@ function summarize(
       summary.uncertainEligibility++;
       continue;
     }
-    const label = groupBy === "none" ? "all" : ageBand(row.age);
+    const label = row.group;
     const group = groups.get(label) ?? {
       label,
       matched: 0,
@@ -259,7 +114,12 @@ function summarize(
     };
     for (const counts of [group, summary]) {
       counts.eligible++;
-      if (row.status === "gap" || row.status === "roster") counts.matched++;
+      if (
+        row.status === "gap" ||
+        row.status === "roster" ||
+        row.status === "match"
+      )
+        counts.matched++;
       if (row.status === "unclear") counts.unknown++;
     }
     groups.set(label, group);
@@ -270,19 +130,79 @@ function summarize(
   };
 }
 
-// Inputs are versioned search results already checked against the snapshot.
-// The server validates and normalizes references before crossing this boundary.
-export function evaluate(
-  query: Query,
-  resources: Resource[],
-  sets: unknown,
-): Evaluation {
-  const interval =
-    "all" in query.criteria
-      ? intervalFor(query.asOf, query.criteria.all[0].months)
-      : null;
-  const terminology = interval ? vocabulary.parse(sets) : null;
+type Decision = { state: "yes" | "no" | "unknown"; detail: string };
+
+function combine(
+  expression: Expression | Leaf,
+  decide: (leaf: Leaf) => Decision,
+): Decision {
+  if ("everyone" in expression)
+    return { state: "yes", detail: "On verified roster" };
+  if ("kind" in expression) return decide(expression);
+  const all = "all" in expression;
+  const children = all ? expression.all : expression.any;
+  // Visit all rules so decisive evidence cannot hide a second finding.
+  const results = children.map((child) => combine(child, decide));
+  const decisive = all ? "no" : "yes";
+  return (
+    results.find((r) => r.state === decisive) ??
+    results.find((r) => r.state === "unknown") ??
+    results[0]!
+  );
+}
+
+const absence = {
+  condition: "No active, confirmed diabetes record",
+  observation: "No matching HbA1c record",
+  immunization: "No completed vaccine A dose recorded",
+  medicationOrder: "No matching Product A order",
+};
+
+function decideAge(
+  age: number | null,
+  rule: Extract<Leaf, { kind: "age" }>,
+): Decision {
+  const range =
+    rule.min === undefined
+      ? "at most " + rule.max
+      : rule.max === undefined
+        ? "at least " + rule.min
+        : "between " + rule.min + " and " + rule.max;
+  if (age === null)
+    return { state: "unknown", detail: "Age unclear (requires " + range + ")" };
+  const within = age >= (rule.min ?? 0) && age <= (rule.max ?? Infinity);
+  return {
+    state: within ? "yes" : "no",
+    detail: "Age " + age + " (requires " + range + ")",
+  };
+}
+
+function decideRecords(rule: Rule, findings: Finding[]): Decision {
+  const recorded = findings.find((f) => f.state === "yes");
+  const absenceRequested = "expect" in rule && rule.expect === "noRecord";
+  if (recorded)
+    return { state: absenceRequested ? "no" : "yes", detail: recorded.detail };
+  const unclear = findings.find((f) => f.state === "unknown");
+  if (unclear) return { state: "unknown", detail: unclear.detail };
+  const notGiven = findings.find((f) => f.state === "notGiven");
+  const older =
+    rule.kind === "observation" && findings.some((f) => f.state === "older");
+  return {
+    state: absenceRequested ? "yes" : "no",
+    detail:
+      notGiven?.detail ?? (older ? "Only older result" : absence[rule.kind]),
+  };
+}
+
+function reference(value: unknown) {
+  return z.object({ reference: z.string() }).parse(value).reference;
+}
+
+// Inputs must have passed the server's complete snapshot check. Resolve
+// references only within this scan, independent of resource and page order.
+function indexResources(resources: Resource[]) {
   const patients = new Map<string, Resource>();
+  const medications = new Map<string, Resource>();
   const related = new Map<string, Resource[]>();
   const seen = new Set<string>();
   for (const r of resources) {
@@ -290,40 +210,119 @@ export function evaluate(
     if (seen.has(key)) throw new Error("Duplicate resource");
     seen.add(key);
     if (r.resourceType === "Patient") patients.set(key, r);
-    else if (
-      interval &&
-      (r.resourceType === "Observation" || r.resourceType === "Condition")
-    ) {
-      const { reference } = z
-        .object({ reference: z.string() })
-        .parse(r.subject);
-      const records = related.get(reference) ?? [];
-      records.push(r);
-      related.set(reference, records);
+    else if (r.resourceType === "Medication") medications.set(key, r);
+    else {
+      const id = reference(
+        r.resourceType === "Immunization" ? r.patient : r.subject,
+      );
+      const list = related.get(id) ?? [];
+      list.push(r);
+      related.set(id, list);
     }
   }
-  for (const key of related.keys())
-    if (!patients.has(key)) throw new Error("Unresolved patient");
-  const rows = [...patients.keys()].sort().map((key) => {
+  for (const [id, list] of related) {
+    if (!patients.has(id)) throw new Error("Unresolved patient");
+    list.sort((a, b) => a.id.localeCompare(b.id));
+  }
+  return { patients, medications, related };
+}
+
+export function evaluate(
+  query: Query,
+  resources: Resource[],
+  sets: unknown,
+): Evaluation {
+  const interval = isGapQuery(query)
+    ? intervalFor(query.asOf, query.criteria.all[0].months)
+    : null;
+  const roster = "everyone" in query.population && "everyone" in query.criteria;
+  let terminology: Vocabulary | undefined;
+  const { patients, medications, related } = indexResources(resources);
+  const rows = [...patients.keys()].sort().map((key): Row => {
     const patient = patients.get(key)!;
-    const evidence = [pointer(patient, "Patient on verified roster")];
+    const age = ageOn(patient.birthDate, query.asOf);
+    const gender = typeof patient.gender === "string" ? patient.gender : null;
+    const group =
+      query.groupBy === "none"
+        ? "all"
+        : query.groupBy === "ageBand"
+          ? ageBand(age)
+          : (gender ?? "missing");
+    const evidence = new Map<Resource, string[]>();
+    function note(resource: Resource, detail: string) {
+      const lines = evidence.get(resource) ?? [];
+      if (!lines.includes(detail)) lines.push(detail);
+      evidence.set(resource, lines);
+    }
+    note(patient, "Patient on verified roster");
     const records = related.get(key) ?? [];
-    records.sort(
-      (a, b) =>
-        a.resourceType.localeCompare(b.resourceType) ||
-        a.id.localeCompare(b.id),
-    );
-    const decision =
-      interval && terminology
-        ? classify(records, terminology, interval, evidence)
-        : { status: "roster" as const, reason: "On verified roster" };
+    function decide(rule: Leaf): Decision {
+      if (rule.kind === "age") {
+        const decision = decideAge(age, rule);
+        note(patient, decision.detail);
+        return decision;
+      }
+      terminology ??= vocabulary.parse(sets);
+      const window = windowFor(rule, query.asOf);
+      const scope =
+        rule.kind === "condition"
+          ? "At " + query.asOf
+          : (window.start || "Available history") + " through " + query.asOf;
+      const findings: Finding[] = [];
+      for (const r of records) {
+        if (r.resourceType !== resourceFor[rule.kind]) continue;
+        let product: Resource | undefined;
+        if (
+          rule.kind === "medicationOrder" &&
+          r.medicationReference !== undefined
+        ) {
+          product = medications.get(reference(r.medicationReference));
+          if (!product) throw new Error("Unresolved medication");
+          note(product, "Resolved product for MedicationRequest/" + r.id);
+        }
+        const finding = inspectRecord(rule, r, product, terminology, window);
+        note(r, scope + " · " + finding.detail);
+        findings.push(finding);
+      }
+      const decision = decideRecords(rule, findings);
+      const intent =
+        "expect" in rule && rule.expect === "noRecord"
+          ? "no qualifying record"
+          : "a qualifying record";
+      const outcome = {
+        yes: "Matched",
+        no: "Did not match",
+        unknown: "Unclear",
+      }[decision.state];
+      note(
+        patient,
+        `Rule for ${rule.set} requires ${intent} · ${scope} · ${outcome}. ${decision.detail}`,
+      );
+      return decision;
+    }
+    const population = combine(query.population, decide);
+    const criteria = combine(query.criteria, decide);
+    let status: Row["status"];
+    if (population.state === "unknown") status = "uncertainEligibility";
+    else if (population.state === "no") status = "excluded";
+    else if (roster) status = "roster";
+    else if (criteria.state === "unknown") status = "unclear";
+    else if (interval) status = criteria.state === "yes" ? "gap" : "recorded";
+    else status = criteria.state === "yes" ? "match" : "miss";
     return {
       id: patient.id,
-      age: ageOn(patient.birthDate, query.asOf),
-      gender: typeof patient.gender === "string" ? patient.gender : null,
-      ...decision,
-      evidence,
+      age,
+      gender,
+      group,
+      status,
+      reason:
+        population.state === "yes" && !("everyone" in query.criteria)
+          ? criteria.detail
+          : population.detail,
+      evidence: [...evidence].map(([resource, lines]) =>
+        pointer(resource, lines.join(" · ")),
+      ),
     };
   });
-  return { rows, interval, ...summarize(rows, query.groupBy) };
+  return { rows, interval, ...summarize(rows) };
 }

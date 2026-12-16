@@ -8,6 +8,7 @@ import {
   screen,
 } from "@testing-library/react";
 import Page from "./page";
+import { presets } from "../../../tools/fixtures/catalog.json";
 import RootLayout from "./layout";
 
 afterEach(() => {
@@ -29,12 +30,18 @@ const { loadCatalog, runQuery } = vi.hoisted(() => ({
   runQuery: vi.fn(),
 }));
 vi.mock("./run-client", () => ({ loadCatalog, runQuery }));
-const catalog = { dataset, gap: true, terminologyDigest: "a".repeat(64) };
+const catalog = {
+  dataset,
+  presets,
+  gap: true,
+  terminologyDigest: "a".repeat(64),
+};
 const trace = [{ resource: "Patient", pages: 1, records: 12 }];
 const row = {
   id: "Demo",
   age: null,
   gender: null,
+  group: "all",
   status: "roster",
   reason: "All patients",
   evidence: [
@@ -42,6 +49,12 @@ const row = {
   ],
 };
 const roster = {
+  provenance: {
+    kind: "builder",
+    templateId: "roster",
+    revision: 1,
+    edited: false,
+  },
   runId: "demo-run",
   trace,
   queryDigest: "query",
@@ -78,8 +91,11 @@ beforeEach(() => {
   vi.stubGlobal("fetch", connected);
 });
 const button = (name: string) => screen.getByRole("button", { name });
-const chooseGap = () =>
-  fireEvent.click(screen.getByRole("radio", { name: /HbA1c/ }));
+const select = (name: string, value: string) =>
+  fireEvent.change(screen.getByRole("combobox", { name }), {
+    target: { value },
+  });
+const chooseGap = () => select("Preset", "hba1cGap");
 
 it("sets the page language", () => {
   const root = RootLayout({ children: <Page /> });
@@ -220,7 +236,7 @@ it("opens the roster, inspects evidence, edits and runs the preset, then resets 
   expect(screen.getByText("Preliminary")).toBeDefined();
   fireEvent.click(button("Inspect Demo"));
   expect(screen.getByText("Roster evidence")).toBeDefined();
-  expect(screen.getByText(/2025-01-02/)).toBeDefined();
+  expect(screen.getAllByText(/2025-01-02/).length).toBeGreaterThan(0);
   fireEvent.click(button("Close Demo"));
   fireEvent.click(screen.getByText("Run details"));
   expect(screen.getByText(/LOINC 4548-4/)).toBeDefined();
@@ -280,10 +296,11 @@ it("clears previous counts on failure, shows the partial trace and retries the s
   expect(runQuery.mock.calls[1]?.[0]).toEqual(runQuery.mock.calls[2]?.[0]);
 });
 it("limits the scale dataset to roster runs", async () => {
-  loadCatalog.mockResolvedValueOnce({ ...catalog, gap: false });
+  loadCatalog.mockResolvedValueOnce({ ...catalog, gap: false, presets: [] });
   render(<Page />);
   await screen.findByText("Demo");
-  expect(screen.queryByRole("radio", { name: /HbA1c/ })).toBeNull();
+  expect(screen.queryByRole("combobox", { name: "Preset" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Simulate" })).toBeNull();
 });
 
 it("marks both source bounds as dates so they remain readable on narrow cards", async () => {
@@ -294,4 +311,183 @@ it("marks both source bounds as dates so they remain readable on narrow cards", 
       node.getAttribute("datetime"),
     ),
   ).toEqual([dataset.historyStart, dataset.asOf]);
+});
+
+it("requires explicit submission for every frozen template", async () => {
+  render(<Page />);
+  await screen.findByText("Demo");
+  for (const [index, preset] of presets.entries()) {
+    select("Preset", preset.id);
+    expect(runQuery).toHaveBeenCalledTimes(index + 1);
+    fireEvent.click(button("Run"));
+    await screen.findByText("Demo");
+    expect(runQuery.mock.calls.at(-1)?.[0]).toEqual(preset.query);
+    expect(runQuery.mock.calls.at(-1)?.[4]).toEqual({
+      kind: "preset",
+      templateId: preset.id,
+      revision: 1,
+      edited: false,
+    });
+  }
+});
+
+it("composes nested AND/OR, validates age bounds and removes a group", async () => {
+  render(<Page />);
+  await screen.findByText("Demo");
+  fireEvent.click(button("Add rule to Population"));
+  const max = screen.getByRole("spinbutton", { name: /Max age/ });
+  fireEvent.input(max, { target: { value: "10" } });
+  fireEvent.click(button("Run"));
+  expect(screen.getByText(/minimum cannot exceed/i)).toBeDefined();
+  expect(runQuery).toHaveBeenCalledTimes(1);
+  fireEvent.input(max, { target: { value: "25" } });
+  fireEvent.click(button("Add rule to Criteria"));
+  fireEvent.click(button("Add group to Criteria"));
+  select("Criteria 2 rule 1", "medicationOrder");
+  fireEvent.click(button("Add rule to Criteria 2"));
+  select("Criteria 2 rule 2", "immunization");
+  select("Criteria 2 operator", "any");
+  select("Group by", "ageBand");
+  expect(screen.getByText(/ AND .* OR /)).toBeDefined();
+  fireEvent.click(button("Run"));
+  await screen.findByText("Demo");
+  const query = runQuery.mock.calls.at(-1)?.[0];
+  expect(query.population.all).toEqual([{ kind: "age", min: 18, max: 25 }]);
+  expect(query.groupBy).toBe("ageBand");
+  expect(
+    query.criteria.all.find((r: { any?: unknown }) => r.any).any,
+  ).toHaveLength(2);
+  fireEvent.click(button("Remove Criteria group 2"));
+  fireEvent.click(button("Remove Criteria rule 1"));
+  expect(
+    screen.queryByRole("combobox", { name: "Criteria 1 rule 1" }),
+  ).toBeNull();
+  expect(runQuery).toHaveBeenCalledTimes(2);
+});
+
+it.each(["Explore", "Simulate"])(
+  "does not omit a malformed optional age in %s",
+  async (mode) => {
+    render(<Page />);
+    await screen.findByText("Demo");
+    if (mode === "Simulate") {
+      fireEvent.click(button("Simulate"));
+      select("Event", "outbreak");
+    } else {
+      fireEvent.click(button("Add rule to Population"));
+    }
+    const max = screen.getByRole("spinbutton", { name: "Max age" });
+    // Chrome exposes both a partial exponent and a cleared number as "".
+    const validity = { badInput: true };
+    Object.defineProperty(max, "validity", { value: validity });
+    fireEvent.input(max, { target: { value: "" } });
+    fireEvent.click(button("Run"));
+    expect(runQuery).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(max);
+    expect(screen.getByText(/Use whole ages/)).toBeDefined();
+
+    validity.badInput = false;
+    const clear = mode === "Explore";
+    fireEvent.input(max, { target: { value: clear ? "" : "40" } });
+    expect(screen.queryByText(/Use whole ages/)).toBeNull();
+    fireEvent.click(button("Run"));
+    await screen.findByText("Demo");
+    expect(runQuery.mock.calls[1]?.[0].population.all[0]).toEqual(
+      clear ? { kind: "age", min: 18 } : { kind: "age", min: 0, max: 40 },
+    );
+  },
+);
+
+it("keeps simulation provenance and copies translated event parameters without auto-running", async () => {
+  render(<Page />);
+  await screen.findByText("Demo");
+  fireEvent.click(button("Simulate"));
+  fireEvent.change(screen.getByRole("spinbutton", { name: /Lookback/ }), {
+    target: { value: "6" },
+  });
+  expect(runQuery).toHaveBeenCalledTimes(1);
+  fireEvent.click(button("Run"));
+  await screen.findByText("Demo");
+  expect(runQuery.mock.calls[1]?.[4]).toEqual({
+    kind: "simulation",
+    templateId: "recall",
+    revision: 1,
+    edited: true,
+  });
+  expect(runQuery.mock.calls[1]?.[0].criteria.all[0].months).toBe(6);
+  select("Event", "outbreak");
+  fireEvent.input(screen.getByRole("spinbutton", { name: /Max age/ }), {
+    target: { value: "30" },
+  });
+  fireEvent.click(button("Open in Explore"));
+  expect(screen.getByRole("combobox", { name: "Preset" })).toBeDefined();
+  expect(runQuery).toHaveBeenCalledTimes(2);
+  fireEvent.click(button("Run"));
+  await screen.findByText("Demo");
+  expect(runQuery.mock.calls[2]?.[4]).toEqual({
+    kind: "simulation",
+    templateId: "outbreak",
+    revision: 1,
+    edited: true,
+  });
+  expect(runQuery.mock.calls[2]?.[0].population.all[0].max).toBe(30);
+});
+
+it("prevents an implicit event submission and rejects a blank recall window", async () => {
+  render(<Page />);
+  await screen.findByText("Demo");
+  fireEvent.click(button("Simulate"));
+  const field = screen.getByRole("spinbutton", { name: /Lookback/ });
+  expect(fireEvent.keyDown(field, { key: "Enter" })).toBe(false);
+  fireEvent.change(field, { target: { value: "" } });
+  fireEvent.click(button("Run"));
+  expect(runQuery).toHaveBeenCalledTimes(1);
+  expect(document.activeElement).toBe(field);
+  expect(screen.getByText(/whole number/)).toBeDefined();
+  fireEvent.click(button("Reset"));
+  expect(screen.getByDisplayValue("12")).toBeDefined();
+});
+
+it("limits combined population and criteria depth and leaf count", async () => {
+  render(<Page />);
+  await screen.findByText("Demo");
+  fireEvent.click(button("Add group to Population"));
+  expect(
+    screen.queryByRole("button", { name: "Add group to Population 1" }),
+  ).toBeNull();
+  for (let i = 0; i < 7; i++) fireEvent.click(button("Add rule to Criteria"));
+  expect(button("Add rule to Population 1").hasAttribute("disabled")).toBe(
+    true,
+  );
+  expect(button("Add group to Criteria").hasAttribute("disabled")).toBe(true);
+  fireEvent.click(button("Remove Population 1 rule 1"));
+  expect(button("Add group to Criteria").hasAttribute("disabled")).toBe(false);
+  expect(screen.queryByRole("group", { name: "Population 1" })).toBeNull();
+});
+
+it("edits evidence and toggles history for a manual query independently of simulation", async () => {
+  render(<Page />);
+  await screen.findByText("Demo");
+  fireEvent.click(button("Add rule to Criteria"));
+  select("Criteria rule 1", "observation");
+  select("Evidence", "noRecord");
+  fireEvent.click(screen.getByLabelText("All available history"));
+  expect(screen.queryByRole("spinbutton", { name: /Lookback/ })).toBeNull();
+  fireEvent.click(button("Simulate"));
+  fireEvent.click(button("Explore"));
+  fireEvent.click(button("Run"));
+  await screen.findByText("Demo");
+  expect(runQuery.mock.calls[1]?.[4]).toEqual({
+    kind: "builder",
+    templateId: "roster",
+    revision: 1,
+    edited: true,
+  });
+  expect(runQuery.mock.calls[1]?.[0].criteria.all[0]).toEqual({
+    kind: "observation",
+    set: "hba1c.v1",
+    expect: "noRecord",
+  });
+  fireEvent.click(screen.getByLabelText("All available history"));
+  expect(screen.getByDisplayValue("12")).toBeDefined();
 });

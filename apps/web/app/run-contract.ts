@@ -10,28 +10,75 @@ const dataset = z.object({
   patients: z.int().positive().max(20000),
   digest,
 });
+export const presetIds = [
+  "conditionOver65",
+  "orderOver65",
+  "hba1cGap",
+  "prevalence",
+  "recall",
+  "outbreak",
+] as const;
+export const provenanceSchema = z
+  .strictObject({
+    kind: z.enum(["builder", "preset", "simulation"]),
+    templateId: z.enum(["roster", ...presetIds]),
+    revision: z.literal(1),
+    edited: z.boolean(),
+  })
+  .refine(
+    (p) =>
+      p.kind !== "simulation" ||
+      p.templateId === "recall" ||
+      p.templateId === "outbreak",
+  );
+export type Provenance = z.infer<typeof provenanceSchema>;
+export const envelope = z.strictObject({
+  query: z.unknown(),
+  provenance: provenanceSchema,
+});
 export const catalogSchema = z.object({
   ready: z.literal(true),
   dataset,
   terminologyDigest: digest,
   presets: z.array(
-    z.object({ id: z.string(), revision: z.int(), query: z.unknown() }),
+    z.object({
+      id: z.enum(presetIds),
+      label: z.string().min(1).max(160),
+      revision: z.literal(1),
+      query: z.unknown(),
+    }),
   ),
 });
 export type Catalog = Pick<
   z.infer<typeof catalogSchema>,
   "dataset" | "terminologyDigest"
-> & { gap: boolean };
+> & {
+  gap: boolean;
+  presets: {
+    id: (typeof presetIds)[number];
+    label: string;
+    revision: 1;
+    query: Query;
+  }[];
+};
 
+export const resourceTypes = [
+  "Patient",
+  "Condition",
+  "Observation",
+  "Medication",
+  "MedicationRequest",
+  "Immunization",
+] as const;
 const trace = z
   .array(
     z.strictObject({
-      resource: z.enum(["Patient", "Condition", "Observation"]),
+      resource: z.enum(resourceTypes),
       pages: z.int().positive().max(300),
       records: z.int().nonnegative().max(20000),
     }),
   )
-  .max(3);
+  .max(resourceTypes.length);
 export type Trace = z.infer<typeof trace>[number];
 const progress = z.strictObject({
   runId: z.string().min(1),
@@ -45,6 +92,7 @@ const identity = z.strictObject({
   queryDigest: digest,
   datasetDigest: digest,
   terminologyDigest: digest,
+  provenance: provenanceSchema.optional(),
   engine: z.string().min(1),
   trace,
   elapsedMs: z.int().nonnegative(),

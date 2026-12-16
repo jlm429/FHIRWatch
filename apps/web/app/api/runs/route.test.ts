@@ -42,7 +42,14 @@ function hospital(truncated = false) {
         rest: [
           {
             mode: "server",
-            resource: ["Patient", "Observation", "Condition"].map((type) => ({
+            resource: [
+              "Patient",
+              "Observation",
+              "Condition",
+              "Medication",
+              "MedicationRequest",
+              "Immunization",
+            ].map((type) => ({
               type,
               interaction: [{ code: "search-type" }],
             })),
@@ -214,6 +221,7 @@ it("publishes only an intact response for the requested snapshot and query", asy
   const source = {
     dataset: summary,
     gap: true,
+    presets: [],
     terminologyDigest: catalog.terminologyDigest,
   };
   const fetchRun = vi.fn();
@@ -264,4 +272,158 @@ it("releases the active slot if a client cancels while reading", async () => {
   await vi.waitFor(async () =>
     expect((await events(await post(roster))).at(-1).type).toBe("success"),
   );
+});
+
+it.each([
+  ["conditionOver65", ["Patient", "Condition"], 2, 4],
+  ["orderOver65", ["Patient", "Medication", "MedicationRequest"], 3, 4],
+  ["hba1cGap", ["Patient", "Condition", "Observation"], 2, 6],
+  ["prevalence", ["Patient", "Condition"], 6, 12],
+  ["recall", ["Patient", "Medication", "MedicationRequest"], 4, 12],
+  ["outbreak", ["Patient", "Immunization"], 3, 5],
+] as const)(
+  "compiles %s to exactly one verified scan per required collection",
+  async (id, types, matched, eligible) => {
+    const read = hospital();
+    const preset = catalog.presets.find((item) => item.id === id)!;
+    const messages = await events(await post(preset.query));
+    const terminal = messages.at(-1);
+    expect(terminal.type).toBe("success");
+    expect(terminal.result.matched).toBe(matched);
+    expect(terminal.result.eligible).toBe(eligible);
+    expect(
+      terminal.result.trace.map(
+        (entry: { resource: string }) => entry.resource,
+      ),
+    ).toEqual(types);
+    expect(read).toHaveBeenCalledTimes(1 + types.length);
+  },
+);
+it.each(["recall", "outbreak"])(
+  "keeps %s simulation provenance separate from canonical rules and evidence",
+  async (templateId) => {
+    hospital();
+    const query = catalog.presets.find((p) => p.id === templateId)!.query;
+    const manual = (await events(await post(query))).at(-1).result;
+    const provenance = {
+      kind: "simulation",
+      templateId,
+      revision: 1,
+      edited: false,
+    };
+    const event = (await events(await post({ query, provenance }))).at(
+      -1,
+    ).result;
+    expect(event.provenance).toEqual(provenance);
+    expect(event.queryDigest).toBe(manual.queryDigest);
+    expect(JSON.stringify(event.rows) === JSON.stringify(manual.rows)).toBe(
+      true,
+    );
+  },
+);
+it("deduplicates nested criteria and reads the union of all required collections", async () => {
+  hospital();
+  const rules = catalog.presets.map((p) => p.query.criteria.all[0]);
+  const query = {
+    ...roster,
+    criteria: { any: [rules[0], { all: [rules[2], rules[4]] }, rules[5]] },
+  };
+  const a = (await events(await post(query))).at(-1).result;
+  const b = (
+    await events(
+      await post({
+        ...query,
+        criteria: { any: [...query.criteria.any.toReversed(), rules[0]] },
+      }),
+    )
+  ).at(-1).result;
+  expect(a.trace).toHaveLength(6);
+  expect(a.queryDigest).toBe(b.queryDigest);
+});
+it("rejects unsupported provenance or overly nested rules before reads", async () => {
+  const read = hospital();
+  for (const body of [
+    {
+      query: roster,
+      provenance: {
+        kind: "simulation",
+        templateId: "invalid",
+        revision: 1,
+        edited: false,
+      },
+    },
+    {
+      query: roster,
+      provenance: {
+        kind: "simulation",
+        templateId: "recall",
+        revision: 1,
+        edited: false,
+        url: "anything",
+      },
+    },
+    {
+      ...roster,
+      criteria: { any: [{ all: [{ any: [{ kind: "age", min: 1 }] }] }] },
+    },
+  ])
+    expect((await post(body)).status).toBe(400);
+  expect(read).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["preset", "prevalence", roster],
+  ["simulation", "recall", gap],
+  ["builder", "roster", gap],
+] as const)(
+  "rejects a mismatched unedited %s claim before reading the hospital",
+  async (kind, templateId, query) => {
+    const read = hospital();
+    const response = await post({
+      query,
+      provenance: { kind, templateId, revision: 1, edited: false },
+    });
+    const body = await response.text();
+    expect(response.status).toBe(400);
+    expect(JSON.parse(body).code).toBe("INVALID_PROVENANCE");
+    expect(read).not.toHaveBeenCalled();
+  },
+);
+
+it("accepts equivalent unedited rules, the initial roster and explicitly edited drafts", async () => {
+  hospital();
+  const preset = catalog.presets.find((p) => p.id === "prevalence")!;
+  const provenance = {
+    kind: "preset",
+    templateId: preset.id,
+    revision: 1,
+    edited: false,
+  };
+  const repeated = {
+    ...preset.query,
+    criteria: {
+      all: [...preset.query.criteria.all, ...preset.query.criteria.all],
+    },
+  };
+  const canonical = (
+    await events(await post({ query: repeated, provenance }))
+  ).at(-1);
+  expect(canonical.type).toBe("success");
+  expect(canonical.result.query).toEqual(preset.query);
+  const initial = (
+    await events(
+      await post({
+        query: roster,
+        provenance: { ...provenance, kind: "builder", templateId: "roster" },
+      }),
+    )
+  ).at(-1);
+  expect(initial.type).toBe("success");
+  const edited = (
+    await events(
+      await post({ query: gap, provenance: { ...provenance, edited: true } }),
+    )
+  ).at(-1);
+  expect(edited.type).toBe("success");
+  expect(edited.result.provenance.edited).toBe(true);
 });

@@ -1,14 +1,8 @@
 import { z } from "zod";
 
-const base = { version: z.literal(1), asOf: z.iso.date() };
-const everyone = z.strictObject({ everyone: z.literal(true) });
-const roster = z.strictObject({
-  ...base,
-  population: everyone,
-  criteria: everyone,
-  groupBy: z.literal("none"),
-});
-
+const ageBound = z.int().min(0).max(130).optional();
+const months = z.int().min(1).max(120).optional();
+const expect = z.enum(["recorded", "noRecord"]);
 const diabetes = z.strictObject({
   kind: z.literal("condition"),
   set: z.literal("diabetes.v1"),
@@ -16,16 +10,62 @@ const diabetes = z.strictObject({
 const observation = z.strictObject({
   kind: z.literal("observation"),
   set: z.literal("hba1c.v1"),
-  months: z.int().min(1).max(120),
-  expect: z.literal("noRecord"),
+  months,
+  expect,
+});
+const leaf = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("age"), min: ageBound, max: ageBound }),
+  diabetes,
+  observation,
+  z.strictObject({
+    kind: z.literal("medicationOrder"),
+    set: z.literal("product.v1"),
+    months,
+  }),
+  z.strictObject({
+    kind: z.literal("immunization"),
+    set: z.literal("vaccine.v1"),
+    months,
+    expect,
+  }),
+]);
+export type Leaf = z.infer<typeof leaf>;
+export type Group = { all: (Leaf | Group)[] } | { any: (Leaf | Group)[] };
+export type Expression = { everyone: true } | Group;
+
+const root = z.strictObject({
+  version: z.literal(1),
+  asOf: z.iso.date(),
+  population: z.unknown(),
+  criteria: z.unknown(),
+  groupBy: z.enum(["none", "ageBand", "administrativeGender"]),
+});
+export type Query = Omit<z.infer<typeof root>, "population" | "criteria"> & {
+  population: Expression;
+  criteria: Expression;
+};
+const roster = z.strictObject({
+  ...root.shape,
+  population: z.strictObject({ everyone: z.literal(true) }),
+  criteria: z.strictObject({ everyone: z.literal(true) }),
+  groupBy: z.literal("none"),
 });
 const gap = z.strictObject({
-  ...base,
+  ...root.shape,
   population: z.strictObject({ all: z.tuple([diabetes]) }),
-  criteria: z.strictObject({ all: z.tuple([observation]) }),
-  groupBy: z.enum(["none", "ageBand"]),
+  criteria: z.strictObject({
+    all: z.tuple([
+      observation.extend({
+        months: z.int().positive(),
+        expect: z.literal("noRecord"),
+      }),
+    ]),
+  }),
 });
-export type Query = z.infer<typeof roster> | z.infer<typeof gap>;
+type GapQuery = z.infer<typeof gap>;
+export function isGapQuery(query: Query): query is GapQuery {
+  return gap.safeParse(query).success;
+}
 
 export function rosterQuery(asOf: string): z.infer<typeof roster> {
   return {
@@ -65,54 +105,107 @@ export function intervalFor(asOf: string, months: number) {
   };
 }
 
+const everyone = z.strictObject({ everyone: z.literal(true) });
+const list = z.array(z.unknown()).min(1).max(8);
+const group = z.union([
+  z.strictObject({ all: list }),
+  z.strictObject({ any: list }),
+]);
+type Path = (string | number)[];
+
+// Parse one level at a time so malformed input never enters a recursive Zod schema.
+// Check the draft's limits before canonical sorting and duplicate elimination.
 export function querySchema(
   asOf: string,
   historyStart: string,
-  allowGap: boolean,
+  allowFilters: boolean,
 ) {
-  // Choose the strict shape before validation so field paths survive errors.
-  // Fixed tuples bound depth and leaf count without recursive parsing.
-  return z.transform((input, ctx) => {
-    const criteria =
-      input &&
-      typeof input === "object" &&
-      "criteria" in input &&
-      input.criteria;
-    const shape =
-      criteria && typeof criteria === "object" && "all" in criteria
-        ? gap
-        : roster;
-    const parsed = shape.safeParse(input);
-    if (!parsed.success) {
-      for (const issue of parsed.error.issues) ctx.addIssue({ ...issue });
+  return z.transform((input, ctx): Query => {
+    const top = root.safeParse(input);
+    if (!top.success) {
+      for (const issue of top.error.issues) ctx.addIssue({ ...issue });
       return z.NEVER;
     }
-    const query = parsed.data;
-    if (query.asOf !== asOf) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["asOf"],
-        message: "Use the current snapshot date.",
-      });
+    const query = top.data;
+    function invalid(path: Path, message: string): never {
+      ctx.addIssue({ code: "custom", path, message });
       return z.NEVER;
     }
-    if ("all" in query.criteria) {
-      if (!allowGap) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["criteria"],
-          message: "This dataset supports the roster only.",
-        });
-      } else if (
-        intervalFor(asOf, query.criteria.all[0].months).start < historyStart
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["criteria", "all", 0, "months"],
-          message: "Lookback exceeds the available history.",
-        });
+    if (query.asOf !== asOf)
+      return invalid(["asOf"], "Use the current snapshot date.");
+    if (!allowFilters && !roster.safeParse(query).success)
+      return invalid(["criteria"], "This dataset supports the roster only.");
+    let count = 0;
+    function readLeaf(value: unknown, path: Path): Leaf {
+      if (++count > 8)
+        return invalid(path, "Use at most eight rules across both sections.");
+      const parsed = leaf.safeParse(value);
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues)
+          ctx.addIssue({ ...issue, path: [...path, ...issue.path] });
+        return z.NEVER;
       }
+      const item = parsed.data;
+      if (
+        path[0] === "population" &&
+        item.kind !== "age" &&
+        item.kind !== "condition"
+      )
+        return invalid(path, "Population rules allow age and condition only.");
+      if (item.kind === "age") {
+        if (item.min === undefined && item.max === undefined)
+          return invalid(path, "Enter a minimum or maximum age.");
+        if ((item.min ?? 0) > (item.max ?? 130))
+          return invalid(
+            [...path, "max"],
+            "Maximum age must be at least the minimum.",
+          );
+      }
+      if (
+        "months" in item &&
+        item.months !== undefined &&
+        intervalFor(asOf, item.months).start < historyStart
+      )
+        return invalid(
+          [...path, "months"],
+          "Lookback exceeds the available history.",
+        );
+      return item;
     }
-    return query;
+    function readGroup(input: unknown, path: Path, nested: boolean): Group {
+      const parsed = group.safeParse(input);
+      if (!parsed.success)
+        return invalid(
+          path,
+          "Use one nonempty AND or OR group with at most eight rules.",
+        );
+      const data = parsed.data;
+      const operator = "all" in data ? "all" : "any";
+      const values = "all" in data ? data.all : data.any;
+      const unique = new Map<string, Leaf | Group>();
+      for (const [index, value] of values.entries()) {
+        const location = [...path, operator, index];
+        const child =
+          !nested &&
+          value &&
+          typeof value === "object" &&
+          ("all" in value || "any" in value)
+            ? readGroup(value, location, true)
+            : readLeaf(value, location);
+        unique.set(JSON.stringify(child), child);
+      }
+      const children = [...unique.keys()].sort().map((key) => unique.get(key)!);
+      return operator === "all" ? { all: children } : { any: children };
+    }
+    function read(name: "population" | "criteria"): Expression {
+      const value = query[name];
+      const all = everyone.safeParse(value);
+      return all.success ? all.data : readGroup(value, [name], false);
+    }
+    return {
+      ...query,
+      population: read("population"),
+      criteria: read("criteria"),
+    };
   });
 }

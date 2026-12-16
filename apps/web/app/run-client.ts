@@ -1,13 +1,22 @@
-import { gapQuery, querySchema, type Query } from "@fhirwatch/domain";
+import { querySchema, type Query } from "@fhirwatch/domain";
 import {
   catalogSchema,
+  presetIds,
+  provenanceSchema,
+  type Provenance,
   frames,
   maxStreamBytes,
   type Catalog,
   type Progress,
   type Result,
 } from "./run-contract";
-export type { Catalog, Progress, Result, Trace } from "./run-contract";
+export type {
+  Catalog,
+  Progress,
+  Result,
+  Trace,
+  Provenance,
+} from "./run-contract";
 
 export async function loadCatalog(signal: AbortSignal): Promise<Catalog> {
   const response = await fetch("/api/catalog", {
@@ -16,27 +25,23 @@ export async function loadCatalog(signal: AbortSignal): Promise<Catalog> {
     signal: AbortSignal.any([signal, AbortSignal.timeout(40000)]),
   });
   if (!response.ok) throw new Error("Catalog unavailable");
-  const { dataset, presets, terminologyDigest } = catalogSchema.parse(
-    await response.json(),
-  );
+  const {
+    dataset,
+    presets: entries,
+    terminologyDigest,
+  } = catalogSchema.parse(await response.json());
   const gap = dataset.revision === "curated.v1";
   if (gap) {
-    const preset = presets.filter((p) => p.id === "hba1cGap");
-    const parsed = querySchema(
-      dataset.asOf,
-      dataset.historyStart,
-      true,
-    ).safeParse(preset[0]?.query);
     if (
-      preset.length !== 1 ||
-      preset[0]?.revision !== 1 ||
-      !parsed.success ||
-      JSON.stringify(parsed.data) !== JSON.stringify(gapQuery(dataset.asOf, 12))
+      entries.length !== presetIds.length ||
+      new Set(entries.map((p) => p.id)).size !== presetIds.length
     )
-      throw new Error("Unsupported preset");
-  } else if (dataset.revision !== "synthea.v1" || presets.length)
+      throw new Error("Unsupported presets");
+  } else if (dataset.revision !== "synthea.v1" || entries.length)
     throw new Error("Unsupported dataset");
-  return { dataset, gap, terminologyDigest };
+  const schema = querySchema(dataset.asOf, dataset.historyStart, gap);
+  const presets = entries.map((p) => ({ ...p, query: schema.parse(p.query) }));
+  return { dataset, gap, terminologyDigest, presets };
 }
 
 export async function runQuery(
@@ -44,13 +49,17 @@ export async function runQuery(
   catalog: Catalog,
   signal: AbortSignal,
   onProgress: (progress: Progress) => void,
+  provenance?: Provenance,
 ): Promise<Result> {
   const { dataset, gap } = catalog;
   const draft = querySchema(dataset.asOf, dataset.historyStart, gap).safeParse(
     query,
   );
   if (!draft.success) throw new Error("Check the query and available history.");
-  const body = JSON.stringify(draft.data);
+  const origin = provenance && provenanceSchema.parse(provenance);
+  const body = JSON.stringify(
+    origin ? { query: draft.data, provenance: origin } : draft.data,
+  );
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(35000)]);
   const response = await fetch("/api/runs", {
     method: "POST",
@@ -100,7 +109,8 @@ export async function runQuery(
             result.runId !== id ||
             result.datasetDigest !== dataset.digest ||
             result.terminologyDigest !== catalog.terminologyDigest ||
-            JSON.stringify(result.query) !== body ||
+            JSON.stringify(result.query) !== JSON.stringify(draft.data) ||
+            JSON.stringify(result.provenance) !== JSON.stringify(origin) ||
             result.rows.length !== dataset.patients ||
             new Set(result.rows.map((r) => r.id)).size !== dataset.patients
           )

@@ -7,6 +7,7 @@ const { summary: dataset, catalog } = profile("curated");
 const source = {
   dataset,
   gap: true,
+  presets: [],
   terminologyDigest: catalog.terminologyDigest,
 };
 const signal = new AbortController().signal;
@@ -73,4 +74,34 @@ it("rejects stale, unfinished, malformed, failed and oversized streams", async (
   await expect(runQuery(draft, source, signal, vi.fn())).rejects.toThrow(
     /busy/i,
   );
+});
+it("exposes all six validated query drafts, rejects altered and duplicate IDs, and keeps scale roster only", async () => {
+  const body = { ready: true, dataset, ...catalog };
+  const scale = profile("synthea");
+  const get = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json(body))
+    .mockResolvedValueOnce(
+      Response.json({
+        ...body,
+        presets: catalog.presets.map((p) => ({ ...p, id: "recall" })),
+      }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({
+        ...body,
+        presets: catalog.presets.map((p) => ({
+          ...p,
+          query: { ...p.query, extra: true },
+        })),
+      }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({ ready: true, dataset: scale.summary, ...scale.catalog }),
+    );
+  vi.stubGlobal("fetch", get);
+  expect((await loadCatalog(signal)).presets).toHaveLength(6);
+  await expect(loadCatalog(signal)).rejects.toThrow();
+  await expect(loadCatalog(signal)).rejects.toThrow();
+  expect((await loadCatalog(signal)).presets).toEqual([]);
 });

@@ -43,5 +43,14 @@ export function supportsHospital(
       ),
   );
 }
-export { gapQuery, querySchema, rosterQuery, type Query } from "./query";
+export {
+  gapQuery,
+  isGapQuery,
+  querySchema,
+  rosterQuery,
+  type Query,
+  type Leaf,
+  type Expression,
+  type Group,
+} from "./query";
 export { evaluate, evaluationSchema, type Evaluation } from "./evaluate";

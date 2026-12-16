@@ -1,0 +1,179 @@
+/* Reserve room for a two-column age range, even inside a nested group. */
+@media (min-width: 861px) {
+  .workspace:has(.qb) {
+    grid-template-columns: clamp(306px, 30vw, 362px) minmax(0, 1fr);
+  }
+}
+#query-editor {
+  padding: clamp(14px, 1.65vw, 21px);
+}
+#query-editor .card-title {
+  margin-bottom: 10px;
+}
+.qb {
+  min-width: 0;
+}
+.qb-switch,
+.qb-age {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.qb-switch {
+  padding: 4px;
+  border-radius: 10px;
+  background: #eaf1f4;
+  margin-bottom: 14px;
+}
+.qb-switch button {
+  background: transparent;
+  color: var(--muted);
+  padding: 8px;
+}
+.qb-switch button:hover {
+  color: var(--accent);
+}
+.qb-switch button[aria-pressed="true"] {
+  color: var(--accent);
+  background: white;
+  box-shadow: 0 1px 4px #19384930;
+  border-radius: 7px;
+}
+.qb :is(label, select, input, .failure) {
+  font-size: 0.85rem;
+}
+.qb label {
+  display: block;
+  min-width: 0;
+  font-weight: 600;
+}
+.qb select,
+.qb input[type="number"] {
+  color: #102e40;
+  background: white;
+  border: 1px solid #a6bcc7;
+  border-radius: 7px;
+  display: block;
+  min-width: 0;
+  width: 100%;
+  padding: 7px;
+  line-height: 1.4;
+  font-weight: 500;
+  min-height: 36px;
+}
+.qb select {
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.qb select:hover,
+.qb input[type="number"]:hover {
+  border-color: var(--accent);
+}
+.qb input[type="number"] {
+  cursor: text;
+}
+.qb label :is(select, input[type="number"]) {
+  margin-top: 4px;
+}
+.qb input[aria-invalid="true"] {
+  border-color: #a13e23;
+}
+.qb .qb-history {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 32px;
+}
+.qb-history input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.qb-section,
+.qb-nested,
+.qb-rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.qb-section {
+  margin-block: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.qb-nested {
+  border-inline-start: 3px solid #8dd4c9;
+  padding-inline-start: 9px;
+}
+.qb-rule,
+.qb-simulation {
+  padding: 10px;
+  background: #f1f6f8;
+  border-radius: 10px;
+}
+.qb-row,
+.qb-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.qb-row h3 {
+  margin-right: auto;
+}
+.qb-row h3 + select {
+  width: auto;
+  min-height: 32px;
+  padding: 4px;
+  font-size: 0.8rem;
+  color: var(--accent);
+  font-weight: 650;
+}
+.qb :is(.qb-remove, .qb-add button) {
+  background: transparent;
+  color: var(--accent);
+  min-height: 34px;
+  padding: 5px;
+}
+.qb .qb-remove {
+  min-width: 32px;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--muted);
+}
+.qb-add button {
+  font-size: 0.82rem;
+}
+.qb :is(.qb-remove, .qb-add button):hover {
+  background: var(--tint);
+}
+.qb-add button:disabled {
+  cursor: not-allowed;
+}
+.qb .qb-origin {
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.qb-simulation p {
+  margin-top: 4px;
+}
+.qb .preview {
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.qb .preview p {
+  font-size: 0.87rem;
+}
+.qb .preview pre {
+  max-height: 260px;
+  overflow: auto;
+}
+@media (max-width: 680px) {
+  .qb select,
+  .qb input[type="number"] {
+    font-size: 1rem;
+  }
+}

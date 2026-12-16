@@ -1,5 +1,8 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { isGapQuery } from "@fhirwatch/domain";
+import { Patients } from "./patients";
 import type { Result, Trace } from "./run-client";
+import "./results.css";
 
 export function SearchTrace({ trace }: { trace: Trace[] }) {
   return (
@@ -19,246 +22,305 @@ export function SearchTrace({ trace }: { trace: Trace[] }) {
 }
 
 function RunDetails({ result }: { result: Result }) {
+  const resources = result.trace.map((item) => item.resource);
   return (
     <details className="audit">
       <summary>Run details</summary>
       <p>
         Verified FHIR R4 metadata, then checked each search against the
-        snapshot.
+        snapshot. Each eligible patient counts once.
       </p>
       <SearchTrace trace={result.trace} />
-      {result.interval && (
+      {resources.includes("Condition") && (
         <p>
-          Joined Condition and Observation to Patient by subject reference. Each
-          eligible patient counts once. The synthetic diabetes set uses active,
-          confirmed records. The HbA1c set covers LOINC 4548-4 with numeric UCUM
-          percent results only.
+          Conditions link by subject. The synthetic diabetes set uses active,
+          confirmed records.
+        </p>
+      )}
+      {(resources.includes("Observation") || result.interval) && (
+        <p>
+          Observations link by subject. The HbA1c set covers LOINC 4548-4 with
+          numeric UCUM percent results only.
+        </p>
+      )}
+      {resources.includes("MedicationRequest") && (
+        <p>
+          Medication orders link by subject. Product codes come from the order
+          or a referenced Medication. Orders cannot establish use or lot
+          exposure.
+        </p>
+      )}
+      {resources.includes("Immunization") && (
+        <p>
+          Immunizations link by patient. A completed dose alone cannot establish
+          immunity.
         </p>
       )}
       <h3>Executed query</h3>
       <pre>{JSON.stringify(result.query, null, 2)}</pre>
       <dl>
-        <div>
-          <dt>Run ID</dt>
-          <dd>{result.runId}</dd>
-        </div>
-        <div>
-          <dt>Engine</dt>
-          <dd>{result.engine}</dd>
-        </div>
-        <div>
-          <dt>Duration</dt>
-          <dd>{result.elapsedMs} ms</dd>
-        </div>
-        <div>
-          <dt>Query SHA-256</dt>
-          <dd>{result.queryDigest}</dd>
-        </div>
-        <div>
-          <dt>Dataset SHA-256</dt>
-          <dd>{result.datasetDigest}</dd>
-        </div>
-        <div>
-          <dt>Terminology SHA-256</dt>
-          <dd>{result.terminologyDigest}</dd>
-        </div>
+        {Object.entries({
+          "Run ID": result.runId,
+          Engine: result.engine,
+          Duration: result.elapsedMs + " ms",
+          "Query SHA-256": result.queryDigest,
+          "Dataset SHA-256": result.datasetDigest,
+          "Terminology SHA-256": result.terminologyDigest,
+        }).map(([name, value]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
       </dl>
     </details>
   );
 }
 
-const labels = {
-  gap: "Record gap",
-  unclear: "Evidence unclear",
-  recorded: "Recorded",
-  excluded: "Excluded",
-  uncertainEligibility: "Eligibility unclear",
-  roster: "Roster",
-};
+type Group = Result["groups"][number];
+const percent = new Intl.NumberFormat("en", {
+  style: "percent",
+  maximumFractionDigits: 1,
+});
+function rate(group: Group) {
+  return group.eligible
+    ? percent.format(group.matched / group.eligible)
+    : "No eligible patients";
+}
 
-function Patients({
-  rows,
-  showStatus,
-  label,
+function Comparison({
+  result,
+  selection,
+  select,
 }: {
-  rows: Result["rows"];
-  showStatus: boolean;
-  label: string;
+  result: Result;
+  selection: string | undefined;
+  select: (group?: string) => void;
 }) {
-  const [selected, setSelected] = useState<string>();
-  const inspect = useRef<HTMLButtonElement | null>(null);
-  useEffect(() => {
-    if (!selected) return;
-    function close(event: KeyboardEvent) {
-      if (
-        event.key === "Escape" &&
-        inspect.current?.closest("table")?.contains(document.activeElement)
-      ) {
-        setSelected(undefined);
-        inspect.current.focus();
-      }
-    }
-    document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
-  }, [selected]);
+  const [table, setTable] = useState(false);
+  const label =
+    result.query.groupBy === "ageBand" ? "age band" : "administrative gender";
+  function filter(g: Group) {
+    return {
+      type: "button" as const,
+      "aria-pressed": selection === g.label,
+      "aria-label": `Filter by ${g.label}, ${g.matched} of ${g.eligible} match, ${rate(g)}, ${g.unknown} unclear`,
+      onClick: () => select(selection === g.label ? undefined : g.label),
+    };
+  }
   return (
-    <table aria-label={label}>
-      <thead>
-        <tr>
-          <th scope="col">Patient ID</th>
-          {showStatus ? (
-            <>
-              <th scope="col">Finding</th>
-              <th scope="col">Reason</th>
-            </>
-          ) : (
-            <>
-              <th scope="col">Age</th>
-              <th scope="col">Administrative gender</th>
-            </>
-          )}
-          <th scope="col">Evidence</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => {
-          const open = selected === row.id;
-          return (
-            <Fragment key={row.id}>
-              <tr className={open ? "selected" : ""}>
+    <section className="comparison">
+      <div className="card-title">
+        <h3>Matches by {label}</h3>
+        <button
+          type="button"
+          className="text-button"
+          onClick={() => setTable(!table)}
+        >
+          {table ? "View as chart" : "View as data"}
+        </button>
+      </div>
+      {table ? (
+        <table aria-label={"Matches by " + label} className="group-data">
+          <thead>
+            <tr>
+              <th scope="col">Group</th>
+              <th scope="col">Matches</th>
+              <th scope="col">Eligible</th>
+              <th scope="col">Percent</th>
+              <th scope="col">Unclear</th>
+            </tr>
+          </thead>
+          <tbody>
+            {result.groups.map((g) => (
+              <tr key={g.label}>
                 <th scope="row">
-                  <span className="patient">{row.id}</span>
-                </th>
-                {showStatus ? (
-                  <>
-                    <td>
-                      <span className={"finding " + row.status}>
-                        {labels[row.status]}
-                      </span>
-                    </td>
-                    <td>{row.reason}</td>
-                  </>
-                ) : (
-                  <>
-                    <td data-field="Age">{row.age ?? "Unknown"}</td>
-                    <td data-field="Administrative gender">
-                      {row.gender ?? "Missing"}
-                    </td>
-                  </>
-                )}
-                <td>
-                  <button
-                    type="button"
-                    aria-label={(open ? "Close " : "Inspect ") + row.id}
-                    aria-expanded={open}
-                    className="text-button inspect"
-                    onClick={(event) => {
-                      inspect.current = event.currentTarget;
-                      event.currentTarget.focus();
-                      setSelected(open ? undefined : row.id);
-                    }}
-                  >
-                    {open ? "Close" : "Inspect"}{" "}
-                    <span aria-hidden="true">{open ? "−" : "+"}</span>
+                  <button className="text-button" {...filter(g)}>
+                    {g.label}
                   </button>
-                </td>
+                </th>
+                <td data-field="Matches">{g.matched}</td>
+                <td data-field="Eligible">{g.eligible}</td>
+                <td data-field="Percent">{rate(g)}</td>
+                <td data-field="Unclear">{g.unknown}</td>
               </tr>
-              {open && (
-                <tr className="evidence">
-                  <td colSpan={4}>
-                    <h3>Evidence for {row.id}</h3>
-                    {row.status === "gap" && (
-                      <p>
-                        No matching record in this dataset during the searched
-                        interval.
-                      </p>
-                    )}
-                    {row.evidence.map((item) => (
-                      <div key={item.resource}>
-                        <strong>
-                          {item.resource} · v{item.version}
-                        </strong>
-                        <p>{item.detail}</p>
-                      </div>
-                    ))}
-                  </td>
-                </tr>
-              )}
-            </Fragment>
-          );
-        })}
-      </tbody>
-    </table>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <div className="bars">
+          {result.groups.map((g) => (
+            <button className="group-bar" key={g.label} {...filter(g)}>
+              <span>{g.label}</span>
+              <span aria-hidden="true" className="track">
+                <span style={{ width: g.eligible ? rate(g) : "0%" }} />
+              </span>
+              <strong>{rate(g)}</strong>
+              <span className="counts">
+                {g.matched} of {g.eligible} · {g.unknown} unclear
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+const views = {
+  "All eligible": ["match", "miss", "gap", "recorded", "unclear", "roster"],
+  Matches: ["match", "gap", "roster"],
+  Unclear: ["unclear"],
+  Excluded: ["excluded"],
+  "Eligibility unclear": ["uncertainEligibility"],
+};
+type View = keyof typeof views;
+function Drilldown({ result, roster }: { result: Result; roster: boolean }) {
+  const [group, setGroup] = useState<string>();
+  const [view, setView] = useState<View>("All eligible");
+  const grouped = result.query.groupBy !== "none" && result.groups.length > 0;
+  const filtered = result.rows.filter((r) => !group || r.group === group);
+  const rows = filtered.filter((row) => views[view].includes(row.status));
+  const eligibleLabel = view === "All eligible" ? "Eligible patients" : view;
+  function chooseGroup(label?: string) {
+    setGroup(label);
+    setView("All eligible");
+  }
+  return (
+    <>
+      {grouped && (
+        <Comparison result={result} selection={group} select={chooseGroup} />
+      )}
+      <div className="drilldown">
+        <div className="card-title">
+          <h3>Patients</h3>
+          {group && (
+            <button
+              className="text-button clear-group"
+              type="button"
+              aria-label={"Clear " + group + " filter"}
+              onClick={() => chooseGroup()}
+            >
+              {group} ×
+            </button>
+          )}
+        </div>
+        {!roster && (
+          <div
+            className="patient-filters"
+            role="group"
+            aria-label="Patient filters"
+          >
+            {Object.entries(views).map(([name, states]) => {
+              const outside =
+                name === "Eligibility unclear" || name === "Excluded";
+              const count = (outside ? result.rows : filtered).filter((row) =>
+                states.includes(row.status),
+              ).length;
+              if (outside && !count) return null;
+              return (
+                <button
+                  className="text-button"
+                  type="button"
+                  aria-pressed={view === name}
+                  key={name}
+                  onClick={() => {
+                    if (outside) setGroup(undefined);
+                    setView(name as View);
+                  }}
+                >
+                  {name} <span>{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      <Patients
+        key={JSON.stringify([group, view])}
+        rows={rows}
+        label={roster ? "All patients" : eligibleLabel}
+        roster={roster}
+        result={result}
+      />
+    </>
   );
 }
 
 export function Results({ result, stale }: { result: Result; stale: boolean }) {
-  const { rows, interval, eligible, matched, unknown, uncertainEligibility } =
-    result;
-  const members = rows.filter(
-    (row) => row.status !== "excluded" && row.status !== "uncertainEligibility",
-  );
-  const excluded = rows.filter(
-    (row) => row.status === "excluded" || row.status === "uncertainEligibility",
-  );
+  const { query, interval, eligible, matched, unknown, provenance } = result;
+  const gap = isGapQuery(query);
+  const roster = "everyone" in query.population && "everyone" in query.criteria;
+  const target =
+    provenance?.kind === "simulation"
+      ? "query-editor"
+      : eligible
+        ? "criteria"
+        : "population";
+  const title = roster
+    ? "Patient roster"
+    : gap
+      ? "HbA1c record gap"
+      : provenance?.templateId === "prevalence" && !provenance.edited
+        ? "Recorded diabetes prevalence"
+        : "Population results";
   return (
     <>
       <div className="result-top">
         <div className="card-title">
-          <h2>{interval ? "HbA1c record gap" : "Patient roster"}</h2>
+          <h2>{title}</h2>
           <span className="elapsed">{result.elapsedMs} ms</span>
         </div>
-        {interval ? (
+        {provenance && (
+          <p className="run-origin">
+            {provenance.kind === "simulation"
+              ? "Simulation"
+              : provenance.kind === "preset"
+                ? "Preset"
+                : "Builder"}{" "}
+            · {provenance.templateId} v{provenance.revision}
+            {provenance.edited ? " · edited" : ""}
+          </p>
+        )}
+        {roster ? (
+          <p>All {eligible} synthetic patients in this snapshot.</p>
+        ) : (
           <>
             <p className="metric">
-              {eligible
-                ? `${matched} of ${eligible} eligible patients have a record gap`
-                : "No eligible patients"}
+              {!eligible
+                ? "No eligible patients"
+                : `${matched} of ${eligible} eligible patients ${gap ? "have a record gap" : "match"}`}
             </p>
-            <p>
-              Searched {interval.start} through {result.query.asOf} (UTC). A gap
-              describes this dataset only.
-            </p>
+            {interval && (
+              <p>
+                Searched {interval.start} through {query.asOf} (UTC). A gap
+                describes this dataset only.
+              </p>
+            )}
+            {!matched && !stale && (
+              <a href={"#" + target}>
+                {eligible ? "Edit criteria" : "Edit population"}
+              </a>
+            )}
             <div className="breakdown">
               <div>
-                <strong>{matched}</strong>Record gap
+                <strong>{matched}</strong>
+                {gap ? "Record gap" : "Matches"}
               </div>
               <div>
                 <strong>{unknown}</strong>Evidence unclear
               </div>
               <div>
-                <strong>{eligible - matched - unknown}</strong>Recorded
+                <strong>{eligible - matched - unknown}</strong>
+                {gap ? "Recorded" : "No match"}
               </div>
             </div>
           </>
-        ) : (
-          <p>All {rows.length} synthetic patients in this snapshot.</p>
         )}
         <RunDetails result={result} />
       </div>
       {!stale && (
-        <>
-          {members.length > 0 && (
-            <Patients
-              rows={members}
-              label={interval ? "Eligible patients" : "All patients"}
-              showStatus={!!interval}
-            />
-          )}
-          {excluded.length > 0 && (
-            <details className="exclusions">
-              <summary>
-                Outside the denominator ({excluded.length}) ·{" "}
-                {uncertainEligibility} with unclear eligibility
-              </summary>
-              <Patients
-                rows={excluded}
-                showStatus
-                label="Outside the denominator"
-              />
-            </details>
-          )}
-        </>
+        <Drilldown key={result.runId} result={result} roster={roster} />
       )}
     </>
   );
