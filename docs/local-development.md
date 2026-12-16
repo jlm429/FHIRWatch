@@ -12,6 +12,12 @@ docker compose up --build --wait
 
 Open [FHIRWatch](http://127.0.0.1:3000/). Expect **12 patients**, **curated.v1** and **2026-01-01**. The seed job exits successfully before the web service starts. **Check again** rechecks the live hospital against the snapshot. The last five checks stay on the page until reload. The [catalog](http://127.0.0.1:3000/api/catalog) publishes the six proposed queries and synthetic dataset bounds without disclosing patient records.
 
+### Try the first population query
+
+The dashboard loads the roster automatically once. Choose **Diabetes · HbA1c record gap**, leave **Lookback** at 12 months and press **Run**. Of six eligible patients, two have no qualifying record, two have unclear evidence and two have a recorded result. Use **Inspect** to see why. Press Escape to return focus. **Run details** shows the executed query, verified resource counts, pages, join rule and run identity.
+
+Changing the lookback marks the previous result stale. Run again to apply changes. The curated history supports 1 through 24 whole months. **Reset** restores the roster draft and **Run** retrieves it. If the search fails, check the services and select **Retry**. A retry starts a new scan. Refreshing the page clears the previous run.
+
 On the Mac used for development, the Docker context is isolated from the default context. In each new shell select it before using the commands here. Start the VM only if stopped.
 
 ```sh
@@ -104,10 +110,10 @@ Vitest includes unimported source and loads all four 80% thresholds from [the re
 
 | Area | Responsibility |
 | --- | --- |
-| `apps/web` | Next.js dashboard and verified, read-only readiness and catalog endpoints |
-| `packages/domain` | TypeScript and Zod validation of R4 search capabilities |
+| `apps/web` | Next.js dashboard, readiness, catalog and streaming query API |
+| `packages/domain` | TypeScript and Zod validation, deterministic evaluation and evidence |
 | `infra` and `compose.yaml` | Private HAPI and PostgreSQL, limited database role, persistent storage |
-| `tools/fixtures` | Frozen resources, catalog, oracle, digest checks and one-shot FHIR loader |
+| `tools/fixtures` | Frozen resources, catalog, oracle, digest checks, verified read-only scans and one-shot FHIR loader |
 | `tools/probe.ts` | Opt-in transaction and persistence verification |
 
-See the [M2 verification record](m2-verification.md), [M1 verification record](m1-verification.md), [kickoff brief](kickoff/requirements.md), [architecture](kickoff/architecture.md), [milestones](kickoff/implementation-plan.md) and [Metaswarm setup](metaswarm-setup.md).
+See the [M3 verification record](m3-verification.md), [M2 verification record](m2-verification.md), [M1 verification record](m1-verification.md), [kickoff brief](kickoff/requirements.md), [architecture](kickoff/architecture.md), [milestones](kickoff/implementation-plan.md) and [Metaswarm setup](metaswarm-setup.md).

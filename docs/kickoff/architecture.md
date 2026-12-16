@@ -1,6 +1,6 @@
 # Architecture and decision record
 
-The owner authorized the [M1 foundation](../m1-verification.md) and [M2 synthetic source](../m2-verification.md). The remaining design describes the target prototype under A1–A5 in the [brief](requirements.md).
+The owner authorized the [M1 foundation](../m1-verification.md), [M2 synthetic source](../m2-verification.md) and [M3 query](../m3-verification.md). The remaining design describes the target prototype under A1–A5 in the [brief](requirements.md).
 
 ## Boundaries and topology
 

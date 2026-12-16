@@ -3,7 +3,7 @@ import { profile } from "../../../../tools/fixtures/profile";
 import { verify } from "../../../../tools/fixtures/snapshot";
 import { getMetadata } from "../../../../tools/fixtures/transport";
 const headers = { "Cache-Control": "no-store" };
-function localRequest(request: Request) {
+export function localRequest(request: Request) {
   const host = request.headers.get("host") ?? "";
   const origin = request.headers.get("origin");
   const site = request.headers.get("sec-fetch-site");

@@ -1,6 +1,6 @@
 # FHIRWatch | Prototype brief
 
-M1 and M2 authorized 16 December 2026 · Kickoff fhirwatch-f8k · M1 fhirwatch-q3q · M2 fhirwatch-pu5 · Later scope proposed
+M1 through M3 authorized 16 December 2026 · Kickoff fhirwatch-f8k · M1 fhirwatch-q3q · M2 fhirwatch-pu5 · M3 fhirwatch-co1 · Later scope proposed
 
 FHIRWatch independently revisits the population questions behind the 2016 Georgia Tech EMRA project. A population analyst at a local demonstration should be able to ask a question visually, explain why a synthetic patient appeared, and reproduce the answer from the same inputs. A demonstrator can introduce a simulated event and walk through the same evidence. Neither role makes care decisions.
 

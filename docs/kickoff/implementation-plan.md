@@ -1,6 +1,6 @@
 # FHIRWatch | Proposed delivery plan
 
-The owner authorized M1 and M2 on 16 December 2026. See [M1 verification](../m1-verification.md) and [M2 verification](../m2-verification.md). Later milestones remain proposals for the [brief](requirements.md), [architecture](architecture.md), [contract](query-contract.md) and [dashboard flows](UI-FLOWS.md).
+The owner authorized M1 through M3 on 16 December 2026. See [M1 verification](../m1-verification.md), [M2 verification](../m2-verification.md) and [M3 verification](../m3-verification.md). Later milestones remain proposals for the [brief](requirements.md), [architecture](architecture.md), [contract](query-contract.md) and [dashboard flows](UI-FLOWS.md).
 
 ## Sequence and exit criteria
 
@@ -29,4 +29,4 @@ If native images, PUT support or bounded retrieval fail, stop dependent mileston
 
 ## Decision checkpoint
 
-Review the frozen examples before M3. The existing deferred GTG and session-recovery checks remain independent of the prototype design. Review the architecture again before enabling external providers, multi-user access, new data sources or network deployment.
+The M3 review checked the frozen examples against the evaluator and browser. M4 awaits owner approval. The existing deferred GTG and session-recovery checks remain independent of the prototype design. Review the architecture again before enabling external providers, multi-user access, new data sources or network deployment.

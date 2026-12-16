@@ -19,6 +19,7 @@
 !tools/fixtures/profile.ts
 !tools/fixtures/start.ts
 !tools/fixtures/snapshot.ts
+!tools/fixtures/scan.ts
 !tools/fixtures/loader.ts
 !tools/fixtures/transport.ts
 **/*.test.ts

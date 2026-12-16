@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Connection overview | FHIRWatch",
-  description: "Check the connection to your simulated FHIR hospital.",
+  title: "Population explorer | FHIRWatch",
+  description:
+    "Explore synthetic patient populations and inspect evidence from a simulated FHIR hospital.",
 };
 
 export default function RootLayout({

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
+import { Explorer } from "./explorer";
+import { loadCatalog, type Catalog } from "./run-client";
 import { Hospital } from "./hospital";
 
 const icons = {
@@ -41,49 +43,85 @@ const readiness = z.object({
     patients: z.number().int().positive(),
     revision: z.string().min(1),
     asOf: z.iso.date(),
+    digest: z.string().length(64),
   }),
 });
 type Check = { time: Date; ready: boolean; ms: number };
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: "medium" });
 
+type Dataset = z.infer<typeof readiness>["dataset"];
+type Stage =
+  | "Checking hospital"
+  | "Hospital connected"
+  | "Hospital unavailable"
+  | "Loading presets"
+  | "Presets unavailable";
+
 export default function Page() {
-  const [checking, setChecking] = useState(true);
+  const [stage, setStage] = useState<Stage>("Checking hospital");
   const [history, setHistory] = useState<Check[]>([]);
-  const [dataset, setDataset] =
-    useState<z.infer<typeof readiness>["dataset"]>();
+  const [dataset, setDataset] = useState<Dataset>();
+  const [catalog, setCatalog] = useState<Catalog>();
   const active = useRef<AbortController | null>(null);
-  const check = useCallback(async () => {
+  const [running, setRunning] = useState(false);
+  const started = useRef<string | null>(null);
+
+  const check = useCallback(async (retryPresets?: Dataset) => {
     if (active.current) return;
     const controller = new AbortController();
     active.current = controller;
-    setChecking(true);
-    const start = performance.now();
-    let verified: typeof dataset;
-    try {
-      const response = await fetch("/api/ready", {
-        cache: "no-store",
-        redirect: "error",
-        signal: AbortSignal.any([
-          controller.signal,
-          AbortSignal.timeout(40000),
-        ]),
-      });
-      if (response.ok)
-        verified = readiness.parse(await response.json()).dataset;
-    } catch {
-      verified = undefined;
+    const signal = () =>
+      AbortSignal.any([controller.signal, AbortSignal.timeout(40000)]);
+    let verified = retryPresets;
+    if (!verified) {
+      setStage("Checking hospital");
+      const start = performance.now();
+      try {
+        const response = await fetch("/api/ready", {
+          cache: "no-store",
+          redirect: "error",
+          signal: signal(),
+        });
+        if (response.ok)
+          verified = readiness.parse(await response.json()).dataset;
+      } catch {
+        verified = undefined;
+      }
+      if (controller.signal.aborted) return;
+      const result = {
+        time: new Date(),
+        ready: Boolean(verified),
+        ms: Math.round(performance.now() - start),
+      };
+      setHistory((previous) => [result, ...previous.slice(0, 4)]);
+      setDataset(verified);
     }
-    if (controller.signal.aborted) return;
+    if (!verified) {
+      setCatalog(undefined);
+      setStage("Hospital unavailable");
+    } else {
+      setStage("Loading presets");
+      try {
+        const next = await loadCatalog(signal());
+        if (controller.signal.aborted) return;
+        const { revision, patients, asOf, digest } = next.dataset;
+        if (
+          revision !== verified.revision ||
+          patients !== verified.patients ||
+          asOf !== verified.asOf ||
+          digest !== verified.digest
+        )
+          throw new Error("Dataset changed");
+        setCatalog(next);
+        setStage("Hospital connected");
+      } catch {
+        if (controller.signal.aborted) return;
+        setCatalog(undefined);
+        setStage("Presets unavailable");
+      }
+    }
     active.current = null;
-    setDataset(verified);
-    const result = {
-      time: new Date(),
-      ready: Boolean(verified),
-      ms: Math.round(performance.now() - start),
-    };
-    setHistory((previous) => [result, ...previous.slice(0, 4)]);
-    setChecking(false);
   }, []);
   useEffect(() => {
     const onVisible = () => {
@@ -98,9 +136,10 @@ export default function Page() {
     };
   }, [check]);
 
+  const checking = stage === "Checking hospital" || stage === "Loading presets";
+  const ready = stage === "Hospital connected";
   const latest = history[0];
-  const ready = latest?.ready;
-  const state = checking ? "checking" : ready ? "connected" : "offline";
+
   return (
     <>
       <header className="bg-white border-b border-slate-200">
@@ -133,119 +172,135 @@ export default function Page() {
           </div>
         </div>
       </header>
+
       <main className="frame">
-        <section
-          className="hero relative isolate overflow-hidden"
-          data-state={state}
-        >
-          <div className="copy">
-            <p className="label flex items-center gap-2">Connection status</p>
-            <div role="status" aria-atomic="true">
-              <h1>
-                {checking
-                  ? "Checking hospital"
-                  : ready
-                    ? "Hospital connected"
-                    : "Hospital unavailable"}
-              </h1>
-              <p className="description">
-                {checking
-                  ? "Checking FHIR R4 support and verifying the synthetic dataset."
-                  : ready
-                    ? "The simulated hospital supports FHIR R4. All records match the selected synthetic dataset."
-                    : "Could not verify the hospital and its dataset. Check the local services and seed status, then retry."}
+        <div className="intro">
+          <div>
+            <h1>Population explorer</h1>
+            {!checking && dataset && (
+              <p className="source-meta">
+                <span>{dataset.revision}</span>
+                <span>{dataset.patients} patients</span>
+                <span>
+                  As of <strong>{dataset.asOf}</strong>
+                </span>
               </p>
-            </div>
-            <div className="actions flex flex-wrap items-center gap-x-5 gap-y-3">
-              <button
-                type="button"
-                className="inline-flex items-center justify-center gap-2"
-                onClick={check}
-                aria-disabled={checking}
-              >
-                <Icon name="refresh" />
-                {checking ? "Checking…" : ready ? "Check again" : "Retry"}
-              </button>
+            )}
+          </div>
+          <div
+            className="connection"
+            data-state={checking ? "checking" : ready ? "connected" : "offline"}
+          >
+            <div role="status" aria-atomic="true">
+              <h2>{stage}</h2>
               {latest && (
-                <span className="flex items-center gap-1.5 text-sm text-slate-600">
-                  <Icon name="clock" />
+                <p>
                   Last check{" "}
                   <time dateTime={latest.time.toISOString()}>
                     {timeFormat.format(latest.time)}
                   </time>
-                </span>
+                </p>
               )}
             </div>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() =>
+                void check(
+                  stage === "Presets unavailable" ? dataset : undefined,
+                )
+              }
+              aria-disabled={checking || running}
+            >
+              <Icon name="refresh" />
+              {checking ? "Checking…" : ready ? "Check again" : "Retry"}
+            </button>
           </div>
-          <Hospital />
-        </section>
-        <div className="panels grid md:grid-cols-2 gap-5">
-          <section>
-            <h2>
-              <Icon name="details" />
-              Connection details
-            </h2>
-            <dl>
-              <div>
-                <dt>Source</dt>
-                <dd>HAPI FHIR</dd>
-              </div>
-              <div>
-                <dt>Protocol</dt>
-                <dd>HL7 FHIR R4</dd>
-              </div>
-              <div>
-                <dt>Access</dt>
-                <dd>Read-only REST</dd>
-              </div>
-              {!checking && dataset && (
-                <>
-                  <div>
-                    <dt>Population</dt>
-                    <dd>{dataset.patients} patients</dd>
-                  </div>
-                  <div>
-                    <dt>Dataset</dt>
-                    <dd>{dataset.revision}</dd>
-                  </div>
-                  <div>
-                    <dt>As of</dt>
-                    <dd>{dataset.asOf}</dd>
-                  </div>
-                </>
-              )}
-            </dl>
-          </section>
-          <section>
-            <h2>
-              <Icon name="history" />
-              Recent checks
-            </h2>
-            {history.length === 0 ? (
-              <p className="py-5 text-slate-600">
-                Waiting for the first check…
-              </p>
-            ) : (
-              <ol>
-                {history.map(({ time, ready, ms }) => (
-                  <li key={time.toISOString()}>
-                    <span className={ready ? "success" : "failure"}>
-                      <Icon name={ready ? "check" : "unavailable"} />
-                      {ready ? "Connected" : "Unavailable"}
-                    </span>
-                    <span className="duration">{ms.toLocaleString()} ms</span>
-                    <time dateTime={time.toISOString()}>
-                      {timeFormat.format(time)}
-                    </time>
-                  </li>
-                ))}
-              </ol>
-            )}
-            <p className="note text-sm text-slate-500">
-              Up to five checks from this session.
-            </p>
-          </section>
         </div>
+        {catalog ? (
+          <div hidden={checking}>
+            <Explorer
+              key={catalog.dataset.digest}
+              catalog={catalog}
+              active={active}
+              started={started}
+              onRunning={setRunning}
+            />
+          </div>
+        ) : (
+          <div className="placeholder">
+            <p>
+              {checking
+                ? "Verifying the synthetic hospital and its query presets."
+                : dataset
+                  ? "The presets could not be verified against this dataset. Retry to reload them."
+                  : "Could not verify the hospital and its dataset. Check the local services and seed status, then retry."}
+            </p>
+            <Hospital />
+          </div>
+        )}
+        <details className="system">
+          <summary>Connection details &amp; recent checks</summary>
+          <div className="panels grid md:grid-cols-2 gap-5">
+            <section>
+              <h2>
+                <Icon name="details" />
+                Connection details
+              </h2>
+              <dl>
+                <div>
+                  <dt>Source</dt>
+                  <dd>HAPI FHIR</dd>
+                </div>
+                <div>
+                  <dt>Protocol</dt>
+                  <dd>HL7 FHIR R4</dd>
+                </div>
+                <div>
+                  <dt>Access</dt>
+                  <dd>Read-only REST</dd>
+                </div>
+                {!checking && dataset && (
+                  <>
+                    <div>
+                      <dt>Snapshot</dt>
+                      <dd>{dataset.digest.slice(0, 12)}</dd>
+                    </div>
+                  </>
+                )}
+              </dl>
+            </section>
+            <section>
+              <h2>
+                <Icon name="history" />
+                Recent checks
+              </h2>
+              {history.length === 0 ? (
+                <p className="py-5 text-slate-600">
+                  Waiting for the first check…
+                </p>
+              ) : (
+                <ol>
+                  {history.map(({ time, ready, ms }) => (
+                    <li key={time.toISOString()}>
+                      <span className={ready ? "success" : "failure"}>
+                        <Icon name={ready ? "check" : "unavailable"} />
+                        {ready ? "Connected" : "Unavailable"}
+                      </span>
+                      <span className="duration">{ms.toLocaleString()} ms</span>
+                      <time dateTime={time.toISOString()}>
+                        {timeFormat.format(time)}
+                      </time>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <p className="note text-sm text-slate-500">
+                Up to five checks from this session.
+              </p>
+            </section>
+          </div>
+        </details>
       </main>
     </>
   );
