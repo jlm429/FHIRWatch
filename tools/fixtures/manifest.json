@@ -28,5 +28,22 @@
     },
     "digest": "8ce5415c6dceabf2dedc1798810b3d184655cb5216bd4748b23f1bed5a9b9658",
     "catalogDigest": "968a42a03cf9986a8e161b8c6fbed4fa27bf227b1fd4dcf66a3bd655b5d06670"
+  },
+  "demo": {
+    "name": "demo",
+    "revision": "demo.v1",
+    "asOf": "2026-01-01",
+    "historyStart": "2024-01-01",
+    "patients": 250,
+    "counts": {
+      "Patient": 250,
+      "Condition": 90,
+      "Observation": 81,
+      "Medication": 1,
+      "MedicationRequest": 183,
+      "Immunization": 179
+    },
+    "digest": "7c82ad1f79715cf35d63a2ee2fca4e3b40d08952b05488fcbba10e6f4ba20bbf",
+    "catalogDigest": "2938d0a1ba1c1e00eedc565b78bb94a74f59ad4b168ecd9241252f813d039553"
   }
 }

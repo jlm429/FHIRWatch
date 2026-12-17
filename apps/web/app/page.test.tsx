@@ -6,6 +6,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from "@testing-library/react";
 import Page from "./page";
 import { presets } from "../../../tools/fixtures/catalog.json";
@@ -95,7 +96,7 @@ const select = (name: string, value: string) =>
   fireEvent.change(screen.getByRole("combobox", { name }), {
     target: { value },
   });
-const chooseGap = () => select("Preset", "hba1cGap");
+const chooseGap = () => fireEvent.click(button("Missing HbA1c results"));
 
 it("sets the page language", () => {
   const root = RootLayout({ children: <Page /> });
@@ -220,16 +221,17 @@ it("opens the roster, inspects evidence, edits and runs the preset, then resets 
   expect(screen.queryByText("Roster evidence")).toBeNull();
   expect(document.activeElement).toBe(button("Inspect Demo"));
   chooseGap();
-  expect(screen.getByText(/Previous results/)).toBeDefined();
+  expect(screen.queryByText(/Previous results/)).toBeNull();
+  expect(screen.queryByText("Demo")).toBeNull();
   const field = screen.getByRole("spinbutton", { name: /Lookback/ });
   fireEvent.change(field, { target: { value: "25" } });
-  fireEvent.click(button("Run"));
+  fireEvent.click(button("Find record gaps"));
   expect(screen.getByText(/whole number/)).toBeDefined();
   expect(document.activeElement).toBe(field);
   expect(runQuery).toHaveBeenCalledTimes(1);
   fireEvent.change(field, { target: { value: "12" } });
   runQuery.mockImplementationOnce(async (query) => ({ ...gaps, query }));
-  fireEvent.click(button("Run"));
+  fireEvent.click(button("Find record gaps"));
   await screen.findByText("No qualifying result");
   expect(runQuery.mock.calls[1]?.[0].criteria.all[0].months).toBe(12);
   expect(screen.getByText(/1 of 3/)).toBeDefined();
@@ -257,7 +259,7 @@ it("cancels a running query and ignores late success and progress after retry", 
   fireEvent.click(button("Cancel"));
   expect(runQuery.mock.calls[0]?.[2].aborted).toBe(true);
   expect(screen.getByText(/cancelled/i)).toBeDefined();
-  fireEvent.click(button("Run"));
+  fireEvent.click(button("Refresh roster"));
   await screen.findByText("Demo");
   await act(async () => {
     runQuery.mock.calls[0]?.[3]({
@@ -279,7 +281,7 @@ it("clears previous counts on failure, shows the partial trace and retries the s
     progress({ stage: "search", pages: 1, trace, runId: "r1" });
     throw new Error("Check the hospital.");
   });
-  fireEvent.click(button("Run"));
+  fireEvent.click(button("Find record gaps"));
   await screen.findByText("Search incomplete");
   expect(screen.queryByText("Demo")).toBeNull();
   expect(screen.getByText(/GET .*Patient/)).toBeDefined();
@@ -300,7 +302,9 @@ it("limits the scale dataset to roster runs", async () => {
   render(<Page />);
   await screen.findByText("Demo");
   expect(screen.queryByRole("combobox", { name: "Preset" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Simulate" })).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Medication recall" }),
+  ).toBeNull();
 });
 
 it("marks both source bounds as dates so they remain readable on narrow cards", async () => {
@@ -316,10 +320,11 @@ it("marks both source bounds as dates so they remain readable on narrow cards", 
 it("requires explicit submission for every frozen template", async () => {
   render(<Page />);
   await screen.findByText("Demo");
+  fireEvent.click(button("Build your own"));
   for (const [index, preset] of presets.entries()) {
     select("Preset", preset.id);
     expect(runQuery).toHaveBeenCalledTimes(index + 1);
-    fireEvent.click(button("Run"));
+    fireEvent.click(button("Find patients"));
     await screen.findByText("Demo");
     expect(runQuery.mock.calls.at(-1)?.[0]).toEqual(preset.query);
     expect(runQuery.mock.calls.at(-1)?.[4]).toEqual({
@@ -334,10 +339,11 @@ it("requires explicit submission for every frozen template", async () => {
 it("composes nested AND/OR, validates age bounds and removes a group", async () => {
   render(<Page />);
   await screen.findByText("Demo");
+  fireEvent.click(button("Build your own"));
   fireEvent.click(button("Add rule to Population"));
   const max = screen.getByRole("spinbutton", { name: /Max age/ });
   fireEvent.input(max, { target: { value: "10" } });
-  fireEvent.click(button("Run"));
+  fireEvent.click(button("Find patients"));
   expect(screen.getByText(/minimum cannot exceed/i)).toBeDefined();
   expect(runQuery).toHaveBeenCalledTimes(1);
   fireEvent.input(max, { target: { value: "25" } });
@@ -349,7 +355,7 @@ it("composes nested AND/OR, validates age bounds and removes a group", async () 
   select("Criteria 2 operator", "any");
   select("Group by", "ageBand");
   expect(screen.getByText(/ AND .* OR /)).toBeDefined();
-  fireEvent.click(button("Run"));
+  fireEvent.click(button("Find patients"));
   await screen.findByText("Demo");
   const query = runQuery.mock.calls.at(-1)?.[0];
   expect(query.population.all).toEqual([{ kind: "age", min: 18, max: 25 }]);
@@ -371,17 +377,19 @@ it.each(["Explore", "Simulate"])(
     render(<Page />);
     await screen.findByText("Demo");
     if (mode === "Simulate") {
-      fireEvent.click(button("Simulate"));
-      select("Event", "outbreak");
+      fireEvent.click(button("Disease outbreak"));
     } else {
+      fireEvent.click(button("Build your own"));
       fireEvent.click(button("Add rule to Population"));
     }
     const max = screen.getByRole("spinbutton", { name: "Max age" });
     // Chrome exposes both a partial exponent and a cleared number as "".
     const validity = { badInput: true };
     Object.defineProperty(max, "validity", { value: validity });
+    const action =
+      mode === "Simulate" ? "Check vaccination records" : "Find patients";
     fireEvent.input(max, { target: { value: "" } });
-    fireEvent.click(button("Run"));
+    fireEvent.click(button(action));
     expect(runQuery).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(max);
     expect(screen.getByText(/Use whole ages/)).toBeDefined();
@@ -390,7 +398,7 @@ it.each(["Explore", "Simulate"])(
     const clear = mode === "Explore";
     fireEvent.input(max, { target: { value: clear ? "" : "40" } });
     expect(screen.queryByText(/Use whole ages/)).toBeNull();
-    fireEvent.click(button("Run"));
+    fireEvent.click(button(action));
     await screen.findByText("Demo");
     expect(runQuery.mock.calls[1]?.[0].population.all[0]).toEqual(
       clear ? { kind: "age", min: 18 } : { kind: "age", min: 0, max: 40 },
@@ -401,12 +409,12 @@ it.each(["Explore", "Simulate"])(
 it("keeps simulation provenance and copies translated event parameters without auto-running", async () => {
   render(<Page />);
   await screen.findByText("Demo");
-  fireEvent.click(button("Simulate"));
+  fireEvent.click(button("Medication recall"));
   fireEvent.change(screen.getByRole("spinbutton", { name: /Lookback/ }), {
     target: { value: "6" },
   });
   expect(runQuery).toHaveBeenCalledTimes(1);
-  fireEvent.click(button("Run"));
+  fireEvent.click(button("Find patients with orders"));
   await screen.findByText("Demo");
   expect(runQuery.mock.calls[1]?.[4]).toEqual({
     kind: "simulation",
@@ -415,14 +423,14 @@ it("keeps simulation provenance and copies translated event parameters without a
     edited: true,
   });
   expect(runQuery.mock.calls[1]?.[0].criteria.all[0].months).toBe(6);
-  select("Event", "outbreak");
+  fireEvent.click(button("Disease outbreak"));
   fireEvent.input(screen.getByRole("spinbutton", { name: /Max age/ }), {
     target: { value: "30" },
   });
   fireEvent.click(button("Open in Explore"));
   expect(screen.getByRole("combobox", { name: "Preset" })).toBeDefined();
   expect(runQuery).toHaveBeenCalledTimes(2);
-  fireEvent.click(button("Run"));
+  fireEvent.click(button("Find patients"));
   await screen.findByText("Demo");
   expect(runQuery.mock.calls[2]?.[4]).toEqual({
     kind: "simulation",
@@ -436,11 +444,11 @@ it("keeps simulation provenance and copies translated event parameters without a
 it("prevents an implicit event submission and rejects a blank recall window", async () => {
   render(<Page />);
   await screen.findByText("Demo");
-  fireEvent.click(button("Simulate"));
+  fireEvent.click(button("Medication recall"));
   const field = screen.getByRole("spinbutton", { name: /Lookback/ });
   expect(fireEvent.keyDown(field, { key: "Enter" })).toBe(false);
   fireEvent.change(field, { target: { value: "" } });
-  fireEvent.click(button("Run"));
+  fireEvent.click(button("Find patients with orders"));
   expect(runQuery).toHaveBeenCalledTimes(1);
   expect(document.activeElement).toBe(field);
   expect(screen.getByText(/whole number/)).toBeDefined();
@@ -451,6 +459,7 @@ it("prevents an implicit event submission and rejects a blank recall window", as
 it("limits combined population and criteria depth and leaf count", async () => {
   render(<Page />);
   await screen.findByText("Demo");
+  fireEvent.click(button("Build your own"));
   fireEvent.click(button("Add group to Population"));
   expect(
     screen.queryByRole("button", { name: "Add group to Population 1" }),
@@ -468,14 +477,15 @@ it("limits combined population and criteria depth and leaf count", async () => {
 it("edits evidence and toggles history for a manual query independently of simulation", async () => {
   render(<Page />);
   await screen.findByText("Demo");
+  fireEvent.click(button("Build your own"));
   fireEvent.click(button("Add rule to Criteria"));
   select("Criteria rule 1", "observation");
   select("Evidence", "noRecord");
   fireEvent.click(screen.getByLabelText("All available history"));
   expect(screen.queryByRole("spinbutton", { name: /Lookback/ })).toBeNull();
-  fireEvent.click(button("Simulate"));
-  fireEvent.click(button("Explore"));
-  fireEvent.click(button("Run"));
+  fireEvent.click(button("Medication recall"));
+  fireEvent.click(button("Build your own"));
+  fireEvent.click(button("Find patients"));
   await screen.findByText("Demo");
   expect(runQuery.mock.calls[1]?.[4]).toEqual({
     kind: "builder",
@@ -490,4 +500,447 @@ it("edits evidence and toggles history for a manual query independently of simul
   });
   fireEvent.click(screen.getByLabelText("All available history"));
   expect(screen.getByDisplayValue("12")).toBeDefined();
+});
+
+it("guides all six questions without searching until the named action", async () => {
+  render(<Page />);
+  await screen.findByText("Demo");
+  expect(
+    screen.getByRole("heading", { name: "Population Explorer" }),
+  ).toBeDefined();
+  const questions = [
+    ["Missing HbA1c results", "Find record gaps", "hba1cGap"],
+    ["Diabetes across groups", "Compare groups", "prevalence"],
+    ["Diabetes over age 65", "Find patients", "conditionOver65"],
+    [
+      "Product A orders over age 65",
+      "Find patients with orders",
+      "orderOver65",
+    ],
+    ["Medication recall", "Find patients with orders", "recall"],
+    ["Disease outbreak", "Check vaccination records", "outbreak"],
+  ] as const;
+  for (const [index, [question, action, id]] of questions.entries()) {
+    fireEvent.click(button(question));
+    expect(button(question).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText("Who will we check?")).toBeDefined();
+    expect(runQuery).toHaveBeenCalledTimes(index + 1);
+    fireEvent.click(button(action));
+    await screen.findByText("Demo");
+    expect(runQuery.mock.calls.at(-1)?.[0]).toEqual(
+      presets.find((p) => p.id === id)?.query,
+    );
+    expect(runQuery.mock.calls.at(-1)?.[4].kind).toBe(
+      index < 4 ? "preset" : "simulation",
+    );
+  }
+});
+
+it("distinguishes a fictional lot notice from the actual order search and updates the dates", async () => {
+  render(<Page />);
+  await screen.findByText("Demo");
+  fireEvent.click(button("Medication recall"));
+  expect(screen.getByText(/packaging mix-up.*lot L-27/)).toBeDefined();
+  expect(
+    screen.getByText(
+      /active or completed Product A order.*2 Jan 2025 through 1 Jan 2026/,
+    ),
+  ).toBeDefined();
+  expect(screen.getByText(/cannot confirm dispensing/)).toBeDefined();
+  fireEvent.change(screen.getByRole("spinbutton", { name: /Lookback/ }), {
+    target: { value: "6" },
+  });
+  expect(screen.getByText(/2 Jul 2025 through 1 Jan 2026/)).toBeDefined();
+  expect(screen.queryByText(/2 Jan 2025/)).toBeNull();
+  fireEvent.click(button("Disease outbreak"));
+  expect(screen.getByText(/regional alert/)).toBeDefined();
+  expect(
+    screen.getByText(/age 0 to 44.*no recorded completed Vaccine A dose/),
+  ).toBeDefined();
+  expect(screen.getByText(/immunity/)).toBeDefined();
+  expect(runQuery).toHaveBeenCalledTimes(1);
+});
+
+async function ask() {
+  loadCatalog.mockResolvedValue({ ...catalog, gemmaEnabled: true });
+  render(<Page />);
+  await screen.findByLabelText("Your question");
+  expect(runQuery).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText("Your question"), {
+    target: { value: "Find patients over 65 with diabetes" },
+  });
+}
+const responseDraft = () =>
+  Response.json({
+    kind: "draft",
+    query: presets[0]!.query,
+    provenance: {
+      kind: "gemma",
+      templateId: "conditionOver65",
+      revision: 1,
+      edited: false,
+    },
+  });
+it("shows the interpreted query and runs once without a second click", async () => {
+  await ask();
+  const send = vi.fn().mockResolvedValue(responseDraft());
+  vi.stubGlobal("fetch", send);
+  fireEvent.click(button("Search with Gemma"));
+  await screen.findByText("Search summary");
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send.mock.calls[0]![0]).toBe("/api/drafts");
+  expect(JSON.parse(send.mock.calls[0]![1].body)).toEqual({
+    question: "Find patients over 65 with diabetes",
+  });
+  await screen.findByText("Search complete.");
+  expect(runQuery).toHaveBeenCalledTimes(1);
+  expect(runQuery.mock.calls[0]![4].kind).toBe("gemma");
+  expect(screen.queryByText(/out of date/i)).toBeNull();
+  expect(screen.queryByRole("button", { name: "Find patients" })).toBeNull();
+  expect(screen.getByText("Find patients over 65 with diabetes")).toBeDefined();
+  expect(screen.getByText(/AI can make mistakes/i)).toBeDefined();
+  expect(
+    JSON.parse(
+      screen.getByText("Query JSON").parentElement!.querySelector("pre")!
+        .textContent!,
+    ),
+  ).toEqual(runQuery.mock.calls[0]![0]);
+  fireEvent.click(button("Edit question"));
+  expect(
+    screen.getByDisplayValue("Find patients over 65 with diabetes"),
+  ).toBeDefined();
+});
+it.each([
+  ["clarify", "more detail"],
+  ["unsupported", "cannot draft"],
+  ["invalid", "unavailable"],
+])("keeps the manual route for %s", async (kind, msg) => {
+  await ask();
+  vi.stubGlobal("fetch", async () => Response.json({ kind }));
+  fireEvent.click(button("Search with Gemma"));
+  await screen.findByText(new RegExp(msg!, "i"));
+  fireEvent.click(button("Back to search"));
+  expect(button("Refresh roster")).toBeDefined();
+  expect(runQuery).toHaveBeenCalledTimes(0);
+});
+it("cancels a late Gemma reply after switching to a manual question", async () => {
+  await ask();
+  const pending = Promise.withResolvers<Response>();
+  const send = vi.fn().mockReturnValue(pending.promise);
+  vi.stubGlobal("fetch", send);
+  fireEvent.click(button("Search with Gemma"));
+  chooseGap();
+  await act(async () => pending.resolve(responseDraft()));
+  expect(send.mock.calls[0]![1].signal.aborted).toBe(true);
+  expect(button("Find record gaps")).toBeDefined();
+  expect(runQuery).toHaveBeenCalledTimes(0);
+});
+
+it("blocks overlong questions intact and hides unrelated results", async () => {
+  await ask();
+  const field = screen.getByLabelText("Your question") as HTMLTextAreaElement;
+  expect(field.maxLength).toBe(-1);
+  fireEvent.change(field, { target: { value: "a".repeat(501) } });
+  expect(button("Search with Gemma").hasAttribute("disabled")).toBe(true);
+  expect(screen.getByText(/500 characters/)).toBeDefined();
+  expect(screen.queryByRole("region", { name: "Results" })).toBeNull();
+});
+it("offers a separate order search for unsupported lot receipt without running", async () => {
+  await ask();
+  fireEvent.change(screen.getByLabelText("Your question"), {
+    target: { value: "Who received lot L-27?" },
+  });
+  vi.stubGlobal("fetch", async () => Response.json({ kind: "unsupported" }));
+  fireEvent.click(button("Search with Gemma"));
+  fireEvent.click(await screen.findByText("Review Product A order criteria"));
+  expect(button("Find patients with orders")).toBeDefined();
+  expect(runQuery).toHaveBeenCalledTimes(0);
+});
+it("shows overall prevalence with no grouping selected", async () => {
+  await ask();
+  vi.stubGlobal("fetch", async () =>
+    Response.json({
+      kind: "draft",
+      query: {
+        ...presets.find((p) => p.id === "prevalence")!.query,
+        groupBy: "none",
+      },
+      provenance: {
+        kind: "gemma",
+        templateId: "prevalence",
+        revision: 1,
+        edited: true,
+      },
+    }),
+  );
+  fireEvent.click(button("Search with Gemma"));
+  await screen.findByText("Search summary");
+  expect(screen.getByText(/whole population/i)).toBeDefined();
+  await screen.findByText("Search complete.");
+  expect(runQuery.mock.calls[0]![0].groupBy).toBe("none");
+});
+
+it("offers a combined age and lab question as a draft example only", async () => {
+  await ask();
+  const sample =
+    "Show me diabetic patients between 50 and 70 who haven't had an A1c test in nine months";
+  fireEvent.click(button("Try “" + sample + "”"));
+  expect(screen.getByDisplayValue(sample)).toBeDefined();
+  expect(runQuery).toHaveBeenCalledTimes(0);
+});
+
+it("asks a targeted follow-up, preserving the original and searching automatically", async () => {
+  await ask();
+  const question = "Show older patients with diabetes";
+  fireEvent.change(screen.getByLabelText("Your question"), {
+    target: { value: question },
+  });
+  const prompt = "What minimum age should I use?";
+  const send = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ kind: "clarify", message: prompt }))
+    .mockResolvedValueOnce(responseDraft());
+  vi.stubGlobal("fetch", send);
+  fireEvent.click(button("Search with Gemma"));
+  await screen.findByText(prompt);
+  const answer = screen.getByLabelText("Your answer");
+  await waitFor(() => expect(document.activeElement).toBe(answer));
+  expect(screen.getByDisplayValue(question)).toBeDefined();
+  expect(button("Continue search").hasAttribute("disabled")).toBe(true);
+  fireEvent.change(answer, { target: { value: " 66 and older " } });
+  fireEvent.click(button("Continue search"));
+  await screen.findByText("Search summary");
+  expect(JSON.parse(send.mock.calls[1]![1].body)).toEqual({
+    question,
+    answer: "66 and older",
+  });
+  await screen.findByText("Search complete.");
+  expect(runQuery).toHaveBeenCalledTimes(1);
+});
+
+it("keeps a failed answer editable and resets it when the question changes", async () => {
+  await ask();
+  const send = vi
+    .fn()
+    .mockResolvedValueOnce(
+      Response.json({ kind: "clarify", message: "Which age range?" }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({ kind: "clarify", message: "Enter ages in years." }),
+    )
+    .mockRejectedValueOnce(new Error())
+    .mockResolvedValueOnce(
+      Response.json({
+        kind: "unsupported",
+        message: "Only diabetes is available for this question.",
+      }),
+    );
+  vi.stubGlobal("fetch", send);
+  fireEvent.click(button("Search with Gemma"));
+  const answer = await screen.findByLabelText("Your answer");
+  fireEvent.change(answer, { target: { value: "x".repeat(161) } });
+  expect(screen.getByText(/160 characters/)).toBeDefined();
+  expect(button("Continue search").hasAttribute("disabled")).toBe(true);
+  fireEvent.change(answer, { target: { value: "seniors" } });
+  fireEvent.click(button("Continue search"));
+  await screen.findByText("Enter ages in years.");
+  expect(screen.getByDisplayValue("seniors")).toBeDefined();
+  fireEvent.click(button("Continue search"));
+  await screen.findByText(/unavailable/);
+  expect(screen.getByDisplayValue("seniors")).toBeDefined();
+  expect(
+    screen.getByDisplayValue("Find patients over 65 with diabetes"),
+  ).toBeDefined();
+  fireEvent.change(screen.getByLabelText("Your question"), {
+    target: { value: "Who has asthma?" },
+  });
+  expect(screen.queryByLabelText("Your answer")).toBeNull();
+  fireEvent.click(button("Search with Gemma"));
+  await screen.findByText("Only diabetes is available for this question.");
+  expect(JSON.parse(send.mock.calls[3]![1].body)).toEqual({
+    question: "Who has asthma?",
+  });
+  expect(runQuery).toHaveBeenCalledTimes(0);
+});
+
+it("discards late follow-up replies after cancellation", async () => {
+  await ask();
+  const pending = Promise.withResolvers<Response>();
+  const send = vi
+    .fn()
+    .mockResolvedValueOnce(
+      Response.json({ kind: "clarify", message: "Which age range?" }),
+    )
+    .mockReturnValueOnce(pending.promise);
+  vi.stubGlobal("fetch", send);
+  fireEvent.click(button("Search with Gemma"));
+  const answer = await screen.findByLabelText("Your answer");
+  fireEvent.change(answer, { target: { value: "over 65" } });
+  fireEvent.click(button("Continue search"));
+  fireEvent.click(button("Cancel search"));
+  await act(async () => pending.resolve(responseDraft()));
+  expect(send.mock.calls[1]![1].signal.aborted).toBe(true);
+  expect(button("Refresh roster")).toBeDefined();
+  expect(runQuery).toHaveBeenCalledTimes(0);
+});
+it("carries a resolved window into the next age clarification", async () => {
+  await ask();
+  const question = "Older patients with diabetes and no recent HbA1c";
+  fireEvent.change(screen.getByLabelText("Your question"), {
+    target: { value: question },
+  });
+  const send = vi
+    .fn()
+    .mockResolvedValueOnce(
+      Response.json({ kind: "clarify", message: "Which period?" }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({
+        kind: "clarify",
+        message: "Which age?",
+        retainAnswer: true,
+      }),
+    )
+    .mockResolvedValueOnce(responseDraft());
+  vi.stubGlobal("fetch", send);
+  fireEvent.click(button("Search with Gemma"));
+  fireEvent.change(await screen.findByLabelText("Your answer"), {
+    target: { value: "six months" },
+  });
+  fireEvent.click(button("Continue search"));
+  await screen.findByText("Which age?");
+  expect(screen.getByText(/six months/)).toBeDefined();
+  fireEvent.change(screen.getByLabelText("Your answer"), {
+    target: { value: "65+" },
+  });
+  fireEvent.click(button("Continue search"));
+  await screen.findByText("Search summary");
+  expect(JSON.parse(send.mock.calls[2]![1].body)).toEqual({
+    question,
+    previousAnswer: "six months",
+    answer: "65+",
+  });
+});
+it("does not suggest Product A for an unsupported vaccine", async () => {
+  await ask();
+  fireEvent.change(screen.getByLabelText("Your question"), {
+    target: { value: "Who received Vaccine B?" },
+  });
+  vi.stubGlobal("fetch", async () =>
+    Response.json({
+      kind: "unsupported",
+      message: "Only Vaccine A is supported.",
+    }),
+  );
+  fireEvent.click(button("Search with Gemma"));
+  await screen.findByText("Only Vaccine A is supported.");
+  expect(screen.queryByText("Review Product A order criteria")).toBeNull();
+});
+
+it("shows omitted filters before results and defaults to matching patients only", async () => {
+  await ask();
+  const question = "Patients under 35 with diabetes and asthma";
+  fireEvent.change(screen.getByLabelText("Your question"), {
+    target: { value: question },
+  });
+  const query = {
+    ...presets[0]!.query,
+    population: { all: [{ kind: "age", max: 34 }] },
+  };
+  const provenance = {
+    kind: "gemma",
+    templateId: "conditionOver65",
+    revision: 1,
+    edited: true,
+  };
+  vi.stubGlobal("fetch", async () =>
+    Response.json({ kind: "draft", omitted: ["asthma"], query, provenance }),
+  );
+  const pending = Promise.withResolvers<unknown>();
+  runQuery.mockReturnValueOnce(pending.promise);
+  fireEvent.click(button("Search with Gemma"));
+  await screen.findByText("Running query");
+  expect(screen.getByText(/Not applied/i).parentElement!.textContent).toContain(
+    "asthma",
+  );
+  expect(screen.getByText(/under 35/i, { selector: "li" })).toBeDefined();
+  expect(screen.queryByText(/out of date/i)).toBeNull();
+  expect(runQuery.mock.calls[0]![0]).toEqual(query);
+  await act(async () =>
+    pending.resolve({
+      ...gaps,
+      query,
+      provenance,
+      rows: [{ ...row, status: "match" }, gaps.rows[1], gaps.rows[2]],
+    }),
+  );
+  expect(button("Matches 1").getAttribute("aria-pressed")).toBe("true");
+  expect(screen.queryByText("Preliminary")).toBeNull();
+  expect(screen.getByText(/Not applied/i)).toBeDefined();
+  fireEvent.click(button("Edit filters"));
+  expect(screen.getByLabelText("Max age")).toBeDefined();
+  expect(runQuery).toHaveBeenCalledTimes(1);
+});
+it("retries a failed automatic search without calling the model again", async () => {
+  await ask();
+  const send = vi.fn().mockResolvedValueOnce(responseDraft());
+  vi.stubGlobal("fetch", send);
+  runQuery.mockRejectedValueOnce(new Error("Connection lost"));
+  fireEvent.click(button("Search with Gemma"));
+  await screen.findByText("Search incomplete");
+  fireEvent.click(button("Retry"));
+  await screen.findByText("Search complete.");
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(runQuery.mock.calls[1]![0]).toEqual(runQuery.mock.calls[0]![0]);
+});
+
+it("opens on Ask Gemma without loading the roster and lists saved searches before events", async () => {
+  await ask();
+  const menu = screen.getByRole("group", {
+    name: "Choose a question",
+  }).textContent!;
+  expect(menu.indexOf("Ask Gemma")).toBeLessThan(
+    menu.indexOf("Saved searches"),
+  );
+  expect(menu.indexOf("Build your own")).toBeLessThan(
+    menu.indexOf("Simulate an event"),
+  );
+  expect(screen.queryByText("Patient roster")).toBeNull();
+});
+it("keeps the pending question active when refocusing Ask Gemma", async () => {
+  await ask();
+  const pending = Promise.withResolvers<Response>();
+  const send = vi
+    .fn()
+    .mockResolvedValueOnce(responseDraft())
+    .mockReturnValueOnce(pending.promise);
+  vi.stubGlobal("fetch", send);
+  fireEvent.click(button("Search with Gemma"));
+  await screen.findByText("Search complete.");
+  fireEvent.click(button("Edit question"));
+  fireEvent.click(button("Search with Gemma"));
+  fireEvent.click(button("Ask Gemma"));
+  expect(send.mock.calls[1]![1].signal.aborted).toBe(false);
+  await act(async () => pending.resolve(responseDraft()));
+  await screen.findByText("Search complete.");
+  expect(runQuery).toHaveBeenCalledTimes(2);
+});
+it("reopens a saved builder query after reload without automatically executing it", async () => {
+  try {
+    await ask();
+    fireEvent.click(button("Build your own"));
+    select("Preset", "hba1cGap");
+    fireEvent.click(button("Save search"));
+    fireEvent.change(screen.getByLabelText("Search name"), {
+      target: { value: "Saved lab review" },
+    });
+    fireEvent.click(button("Save"));
+    cleanup();
+    await ask();
+    fireEvent.click(button("Saved lab review"));
+    expect(screen.getByLabelText(/Lookback/)).toBeDefined();
+    expect(runQuery).not.toHaveBeenCalled();
+  } finally {
+    window.localStorage.clear();
+  }
 });

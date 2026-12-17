@@ -1,4 +1,9 @@
-import { evaluationSchema, querySchema, type Query } from "@fhirwatch/domain";
+import {
+  presetIds,
+  evaluationSchema,
+  querySchema,
+  type Query,
+} from "@fhirwatch/domain";
 import { z } from "zod";
 
 export const maxStreamBytes = 4 * 1024 * 1024;
@@ -10,21 +15,15 @@ const dataset = z.object({
   patients: z.int().positive().max(20000),
   digest,
 });
-export const presetIds = [
-  "conditionOver65",
-  "orderOver65",
-  "hba1cGap",
-  "prevalence",
-  "recall",
-  "outbreak",
-] as const;
+export { presetIds };
 export const provenanceSchema = z
   .strictObject({
-    kind: z.enum(["builder", "preset", "simulation"]),
+    kind: z.enum(["builder", "preset", "simulation", "gemma"]),
     templateId: z.enum(["roster", ...presetIds]),
     revision: z.literal(1),
     edited: z.boolean(),
   })
+  .refine((p) => p.kind !== "gemma" || p.templateId !== "roster")
   .refine(
     (p) =>
       p.kind !== "simulation" ||
@@ -38,6 +37,7 @@ export const envelope = z.strictObject({
 });
 export const catalogSchema = z.object({
   ready: z.literal(true),
+  gemmaEnabled: z.boolean().optional(),
   dataset,
   terminologyDigest: digest,
   presets: z.array(
@@ -54,6 +54,7 @@ export type Catalog = Pick<
   "dataset" | "terminologyDigest"
 > & {
   gap: boolean;
+  gemmaEnabled?: boolean;
   presets: {
     id: (typeof presetIds)[number];
     label: string;

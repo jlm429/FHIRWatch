@@ -71,3 +71,15 @@ it("requires JSON and search support beyond Patient", async () => {
   expect((await GET(request)).status).toBe(503);
   expect(verify).not.toHaveBeenCalled();
 });
+it("advertises Gemma only when explicitly enabled on a supported profile", async () => {
+  vi.mocked(getMetadata).mockResolvedValue(metadata);
+  for (const [mode, profile, enabled] of [
+    ["0", "curated", false],
+    ["1", "curated", true],
+    ["1", "synthea", false],
+  ] as const) {
+    vi.stubEnv("FHIRWATCH_GEMMA", mode);
+    vi.stubEnv("FHIRWATCH_PROFILE", profile);
+    expect((await (await catalog(request)).json()).gemmaEnabled).toBe(enabled);
+  }
+});

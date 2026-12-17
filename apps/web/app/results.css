@@ -228,3 +228,13 @@ dialog.evidence-panel .card-title {
     padding: 7px;
   }
 }
+.comparison .track span {
+  background: #3476c4;
+}
+.comparison .group-bar strong {
+  color: #215795;
+}
+.chart-hint {
+  margin-bottom: 8px;
+  font-size: 0.86rem;
+}

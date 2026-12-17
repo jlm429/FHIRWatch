@@ -142,7 +142,7 @@ export default function Page() {
 
   return (
     <>
-      <header className="bg-white border-b border-slate-200">
+      <header className="masthead">
         <div className="frame flex items-center justify-between gap-3 py-5">
           <div className="brand flex items-center gap-2.5">
             <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
@@ -157,11 +157,11 @@ export default function Page() {
               />
             </svg>
             <span>
-              FHIR<span className="text-teal-700">Watch</span>
+              FHIR<span className="watch-brand">Watch</span>
             </span>
           </div>
           <div className="flex items-center gap-6">
-            <span className="hidden sm:flex items-center gap-2 text-sm font-medium text-slate-600">
+            <span className="hidden sm:flex items-center gap-2 text-sm font-medium">
               <Icon name="monitor" />
               Local workspace
             </span>
@@ -176,7 +176,7 @@ export default function Page() {
       <main className="frame">
         <div className="intro">
           <div>
-            <h1>Population explorer</h1>
+            <h1>Population Explorer</h1>
             {!checking && dataset && (
               <p className="source-meta">
                 <span>{dataset.revision}</span>
@@ -224,6 +224,7 @@ export default function Page() {
               catalog={catalog}
               active={active}
               started={started}
+              checking={checking}
               onRunning={setRunning}
             />
           </div>

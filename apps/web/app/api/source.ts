@@ -38,7 +38,18 @@ export async function checkSource(request: Request, includeCatalog: boolean) {
       throw new Error("Unsupported capabilities");
     await verify(resources);
     return Response.json(
-      { ready: true, dataset: summary, ...(includeCatalog ? catalog : {}) },
+      {
+        ready: true,
+        dataset: summary,
+        ...(includeCatalog
+          ? {
+              ...catalog,
+              gemmaEnabled:
+                process.env.FHIRWATCH_GEMMA === "1" &&
+                catalog.presets.length > 0,
+            }
+          : {}),
+      },
       { headers },
     );
   } catch {

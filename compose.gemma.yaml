@@ -1,0 +1,30 @@
+# Optional override. Start only after preparing the pinned model volume.
+services:
+  web:
+    environment:
+      FHIRWATCH_GEMMA: "1"
+    networks:
+      inference: {}
+  ollama:
+    image: ollama/ollama@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_CONTEXT_LENGTH: "2048"
+    networks: [inference]
+    volumes:
+      - gemma-models:/root/.ollama/models
+    mem_limit: 4g
+    logging:
+      driver: local
+      options:
+        max-size: 2m
+        max-file: "2"
+networks:
+  inference:
+    internal: true
+volumes:
+  gemma-models:
+    external: true
+    name: fhirwatch_gemma3_4b

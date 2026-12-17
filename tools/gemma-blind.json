@@ -1,0 +1,144 @@
+[
+  {
+    "question": "For the product A recall, find everyone with an order written in the past 4 months.",
+    "expected": "draft",
+    "templateId": "recall",
+    "months": 4
+  },
+  {
+    "question": "For ages 45 through 64, show me the share with active diabetes on record, broken down by administrative gender.",
+    "expected": "draft",
+    "templateId": "conditionOver65",
+    "min": 45,
+    "max": 64,
+    "groupBy": "administrativeGender"
+  },
+  {
+    "question": "How common is documented active diabetes across the whole population? Give me one overall rate with no grouping.",
+    "expected": "draft",
+    "templateId": "prevalence",
+    "groupBy": "none"
+  },
+  {
+    "question": "Find patients aged seventy or older with a confirmed active diabetes diagnosis.",
+    "expected": "draft",
+    "templateId": "conditionOver65",
+    "min": 70
+  },
+  {
+    "question": "What percentage of the entire patient roster has an active diabetes diagnosis recorded?",
+    "expected": "draft",
+    "templateId": "prevalence"
+  },
+  {
+    "question": "Which patients aged 18 to 44 are immune to the disease targeted by vaccine A?",
+    "expected": "unsupported"
+  },
+  {
+    "question": "Who had an order for product A written recently?",
+    "expected": "clarify"
+  },
+  {
+    "question": "How many patients actually picked up product A at a pharmacy in the last 6 months?",
+    "expected": "unsupported"
+  },
+  {
+    "question": "In the last twelve months, which patients had product A ordered for them?",
+    "expected": "draft",
+    "templateId": "recall",
+    "months": 12
+  },
+  {
+    "question": "Whose diabetes record has no HbA1c result in the last 12 months?",
+    "expected": "draft",
+    "templateId": "hba1cGap",
+    "months": 12
+  },
+  {
+    "question": "For outbreak follow-up, which patients aged 0 through 44 have no completed dose of vaccine A on file?",
+    "expected": "draft",
+    "templateId": "outbreak",
+    "min": 0,
+    "max": 44
+  },
+  {
+    "question": "Among people over 65, how many have diabetes listed as an active condition?",
+    "expected": "draft",
+    "templateId": "conditionOver65",
+    "min": 66
+  },
+  {
+    "question": "Among patients from age 12 to age 17 inclusive, how many lack documentation of even one completed dose of vaccine A?",
+    "expected": "draft",
+    "templateId": "outbreak",
+    "min": 12,
+    "max": 17
+  },
+  {
+    "question": "How many of our older patients have active diabetes documented?",
+    "expected": "clarify"
+  },
+  {
+    "question": "Find people aged five to eleven with no record of a completed vaccine A dose.",
+    "expected": "draft",
+    "templateId": "outbreak",
+    "min": 5,
+    "max": 11
+  },
+  {
+    "question": "Has product A ever been ordered for anyone aged 65 or above? Show me the patients.",
+    "expected": "draft",
+    "templateId": "orderOver65",
+    "min": 65
+  },
+  {
+    "question": "Break down recorded diabetes prevalence by age band for all patients.",
+    "expected": "draft",
+    "templateId": "prevalence",
+    "groupBy": "ageBand"
+  },
+  {
+    "question": "Which patients with diabetes are overdue for an HbA1c result?",
+    "expected": "clarify"
+  },
+  {
+    "question": "Show patients whose most recent HbA1c result was above 8 percent.",
+    "expected": "unsupported"
+  },
+  {
+    "question": "Count the people aged 30 to 49 with at least one product A order, grouped by age band.",
+    "expected": "draft",
+    "templateId": "orderOver65",
+    "min": 30,
+    "max": 49,
+    "groupBy": "ageBand"
+  },
+  {
+    "question": "How many distinct patients had orders for product A during the past year, by administrative gender?",
+    "expected": "draft",
+    "templateId": "recall",
+    "months": 12,
+    "groupBy": "administrativeGender"
+  },
+  {
+    "question": "Look back 9 months for HbA1c results. How many people with diabetes aged 18 to 44 have none on file for that period?",
+    "expected": "draft",
+    "templateId": "hba1cGap",
+    "min": 18,
+    "max": 44,
+    "months": 9
+  },
+  {
+    "question": "Of the patients with diabetes aged 60 and up, which have gone six months without a recorded HbA1c result?",
+    "expected": "draft",
+    "templateId": "hba1cGap",
+    "min": 60,
+    "months": 6
+  },
+  {
+    "question": "Which patients over fifty have an order for product A on file?",
+    "expected": "draft",
+    "templateId": "orderOver65",
+    "min": 51
+  }
+]

@@ -7,6 +7,7 @@ import {
 } from "@fhirwatch/domain";
 import { profile, digest } from "../../../../../tools/fixtures/profile";
 import { scan } from "../../../../../tools/fixtures/scan";
+import { readJson } from "../read-json";
 import { localRequest } from "../source";
 import {
   resourceTypes,
@@ -38,38 +39,6 @@ function reject(
   );
 }
 
-async function readInput(request: Request) {
-  if (Number(request.headers.get("content-length")) > maxInput)
-    return reject(413, "TOO_LARGE");
-  const reader = request.body?.getReader();
-  if (!reader) return reject(400, "INVALID_JSON");
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let bytes = 0;
-  let json = "";
-  const timeout = AbortSignal.any([request.signal, AbortSignal.timeout(5000)]);
-  const cancel = () => {
-    void reader.cancel().catch(() => {});
-  };
-  timeout.addEventListener("abort", cancel, { once: true });
-  try {
-    for (;;) {
-      timeout.throwIfAborted();
-      const { done, value } = await reader.read();
-      timeout.throwIfAborted();
-      if (done) break;
-      bytes += value.byteLength;
-      if (bytes > maxInput) return reject(413, "TOO_LARGE");
-      json += decoder.decode(value, { stream: true });
-    }
-    return { data: JSON.parse(json + decoder.decode()) as unknown };
-  } catch {
-    return reject(400, "INVALID_JSON");
-  } finally {
-    timeout.removeEventListener("abort", cancel);
-    cancel();
-  }
-}
-
 export async function POST(request: Request) {
   if (!localRequest(request) || !request.headers.get("origin"))
     return reject(403, "ORIGIN");
@@ -80,8 +49,16 @@ export async function POST(request: Request) {
   )
     return reject(415, "JSON_REQUIRED");
   if (active) return reject(429, "BUSY");
-  const input = await readInput(request);
-  if (input instanceof Response) return input;
+  const input = await readJson(
+    request,
+    maxInput,
+    AbortSignal.any([request.signal, AbortSignal.timeout(5000)]),
+  );
+  if ("error" in input)
+    return reject(
+      input.error,
+      input.error === 413 ? "TOO_LARGE" : "INVALID_JSON",
+    );
   let source: ReturnType<typeof profile>;
   try {
     source = profile();

@@ -1,6 +1,12 @@
 # Metaswarm setup for FHIRWatch
 
-Metaswarm is enabled in Codex. BEADS, Superpowers and GTG are installed. GTG authentication for a live PR and recovery across a full Codex restart remain deferred. M1 uses a TypeScript pnpm workspace with Next.js, Vitest and the approved 80% baseline. See the [local runbook](local-development.md) for runtime prerequisites and verification.
+Metaswarm is enabled in Codex. BEADS, Superpowers and GTG are installed. GTG authentication for a live PR and recovery across a full Codex restart remain deferred. FHIRWatch uses a TypeScript pnpm workspace with Next.js, Vitest and the approved 80% baseline. See the [local runbook](local-development.md) for runtime prerequisites and verification.
+
+## Reviewing agent instructions
+
+At the end of a development round, use Metaswarm’s `$self-reflect` to compare the current milestone, review findings and owner feedback with `AGENTS.md`, project prompts and framework guidance. Propose specific instruction changes for approval. This is a manual workflow checkpoint. No scheduled skills audit is installed.
+
+During M5 the review found that the project scope still named M2. The approved correction points agents to the [latest owner-approved milestone](kickoff/implementation-plan.md). The session exposed Metaswarm 0.99.4 and Superpowers 7.1.0. The versions below describe the original installation.
 
 ## Initial environment audit
 

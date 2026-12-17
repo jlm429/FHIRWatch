@@ -45,6 +45,7 @@ export function supportsHospital(
 }
 export {
   gapQuery,
+  intervalFor,
   isGapQuery,
   querySchema,
   rosterQuery,
@@ -54,3 +55,4 @@ export {
   type Group,
 } from "./query";
 export { evaluate, evaluationSchema, type Evaluation } from "./evaluate";
+export { compileDraft, draftIntent, presetIds } from "./draft";

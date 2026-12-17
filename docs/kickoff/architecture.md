@@ -1,6 +1,6 @@
 # Architecture and decision record
 
-The owner authorized the [M1 foundation](../m1-verification.md), [M2 synthetic source](../m2-verification.md), [M3 query](../m3-verification.md) and [M4 exploration](../m4-verification.md). The remaining design describes the target prototype under A1–A5 in the [brief](requirements.md).
+The owner authorized the [M1 foundation](../m1-verification.md), [M2 synthetic source](../m2-verification.md), [M3 query](../m3-verification.md) and [M4 exploration](../m4-verification.md). The owner approved M5 on 17 December 2026. See [M5 verification](../m5-verification.md). The remaining design describes the target prototype under A1–A7 in the [brief](requirements.md).
 
 ## Boundaries and topology
 
@@ -9,7 +9,7 @@ Browser on localhost
   | one origin, UI and run API
   v
 Next.js container (Node runtime)
-  Builder / preset / event adapter       future provider adapter
+  Builder / preset / event adapter       optional draft adapter (M5)
                 |                               |
                 +----------- draft -------------+
                                |
@@ -47,10 +47,20 @@ Require one terminal event. Treat EOF without one as incomplete and retain prior
 | 01 | TypeScript, Next.js App Router and React with Node route handlers in one long-running container. Keep transport thin. | Fastify would offer a separately deployable API with dedicated lifecycle controls, at the cost of a second service, duplicated deployment setup and another network boundary. Extract when multiple clients, independently scaled long-running jobs or differing release cycles require it. Vite plus Fastify remains viable if the UI becomes a static client. [Next.js backend guidance](https://nextjs.org/docs/app/guides/backend-for-frontend) |
 | 02 | Use strict Zod validation and deterministic domain functions. A pnpm workspace separates web, domain and fixture tooling with one lockfile. | One package is simpler for a small toy. Independent tests and reuse between seed tooling and the app justify these three boundaries. Avoid extra build orchestrators. |
 | 03 | Use Tailwind and selected shadcn/ui components for controls, tables and drawers. Render the first bar chart with semantic HTML and CSS. | Own accessibility and upgrades of copied components. Add a chart library only when interaction complexity warrants it. |
-| 04 | Run HAPI FHIR R4 as the simulated hospital, with a separate HAPI-owned PostgreSQL database. Store presets and fixture manifests as versioned files. | No durable application history beyond a session. Add an app-owned PostgreSQL store with migrations, evaluating Drizzle then, if saved queries, long-term audit or user accounts become requirements. Embedded H2 with reseeding saves memory but complicates repeatable restarts. |
+| 04 | Run HAPI FHIR R4 as the simulated hospital, with a separate HAPI-owned PostgreSQL database. Keep versioned presets and fixture manifests. In the browser, persist only hidden default selections and explicitly saved names and filters, scoped to the dataset. Validate stored queries before use. | Clearing browser storage loses local searches. Keep prompts, patient records and run history out of storage. Revisit application persistence for shared searches, durable audit or accounts. |
 | 05 | Use a closed curated fixture set for correctness and a separately prepared Synthea subset for scale. Precompute the datasets. | Requires provenance and curation. Avoid a generator service and random changes at startup. A FHIR mock is useful for fault tests but cannot prove HAPI compatibility. |
 | 06 | Use Vitest for contract, domain and adapter tests, Playwright for browser flows, Docker Compose for runtime, GitHub Actions for repeatable checks after toolchain approval. | Linux hosted CI needs a separate native Mac check. Avoid a cluster, message bus, graph database and search engine until measured limits justify them. |
-| 07 | Omit AI and LangGraph.js in the prototype. A future provider implements propose(text, publicCatalog) returning an untrusted draft. | OpenAI, Anthropic or local Ollama adapters would require explicit opt-in, privacy review and provider-specific evaluation. Show a readable preview and require confirmation before the same validator and executor. Never send patient facts, results or trace to a provider. No tools, network targets, SQL or direct FHIR access for the model. Consider a graph runtime only if durable multi-step tool orchestration becomes necessary. |
+| 07 | M4 runs without AI. M5 uses optional local Gemma for wording variations via `propose(text, publicCatalog)`. Keep the TypeScript query compiler and evaluator authoritative. | Introduces model storage, latency and possible semantic errors. All six presets and the builder stay available offline. Defer hosted providers, LangGraph.js and fine-tuning. |
+
+### M5 drafting boundary
+
+A separate same-origin POST to `/api/drafts` takes a synthetic question of up to 500 characters and up to two clarification answers of 160 characters each. Require an explicit origin, local host and JSON, reject unknown fields, cap request bytes at 4 KiB and allow one in-flight draft with cancellation and a 30-second timeout. Use a fixed internal Ollama destination, no redirects, a 16 KiB output cap and no tools. The opt-in Compose service shares a private network only with web. Give it no hospital network, published ports or cloud fallback. Acquire a pinned model separately before offline use. The default stack needs no weights or provider.
+
+Before inference, the draft route separates recognized independent extra requirements from the question and clarification answers. Send only the remaining wording, public search capabilities, dataset bounds and synthetic examples to Gemma. Never attach records, results, trace or other conversation history. Keep prompts and responses out of logs. Use [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs) with a JSON schema derived from Zod. Gemma supplies the search, inclusive age bounds, lookback in months and prevalence grouping, or requests clarification or refusal. Product A order searches use the age or review-period template according to the proposed filters. TypeScript independently checks the values against the wording, guards against unsupported qualifiers and maps approved fields to versioned preset rules and terminology. For a partial query the route returns the list of omissions only if the remaining request passes the compiler. Reject unknown IDs, invalid bounds and unsupported combinations that cannot be separated. These checks can reject valid paraphrases and cannot guarantee semantic accuracy.
+
+**Search with Gemma** authorizes one read-only run. The draft endpoint makes no hospital reads. On a valid draft the browser displays a warning for any omissions and automatically submits the query to `/api/runs`. Clarifications wait for **Continue search**. Preserve template verification, keep provenance separate from query identity and revalidate the query schema and dataset bounds on the server. The model cannot supply executable URLs, SQL or FHIR requests.
+
+The optional service runs [Gemma 3 4B Q4_K_M](https://ollama.com/library/gemma3:4b-it-q4_K_M), listed at 3.4 GB. Verify the full artifact against 10 GB before pulling. Record disk and runtime memory separately. [LoRA](https://huggingface.co/docs/peft/main/en/conceptual_guides/lora) can reduce the number of parameters used for fine-tuning. We have no measured evidence that it improves these queries. Revisit only for recurring wording errors after improving examples and constraints. Missing source data or unsupported filters require product changes.
 
 ## Startup and reproducibility
 
@@ -69,7 +79,7 @@ These are planning estimates for the 12-person default and a bounded 100-person 
 | --- | --- | --- |
 | Host and Docker | Prefer a 16 GiB Mac with 4 CPUs and 8 GiB available to Docker. HAPI 2–4 GiB, PostgreSQL 0.5–1 GiB, web 0.5–1 GiB plus transient build or loader headroom. | Inspect container peaks during seed, build and repeated runs. Bound JVM heap below container memory. |
 | Disk | Reserve 15–25 GiB free for images, build caches and volumes. Expect under 2 GiB of database data for this subset. | Measure clean and warmed disk deltas separately, including indexes. |
-| Time | Budget 5–15 minutes for first pull/build/seed on broadband, 1–3 minutes for a warm restart. Aim for warm p95 ≤5 seconds for a 100-person run. | Record Mac model, Docker limits, versions, dataset and elapsed times. After warmup run each preset 20 times, report p50/p95, errors and peak memory. Count timeouts as failures. |
+| Time | Budget 5–15 minutes for first pull/build/seed on broadband, 1–3 minutes for a warm restart. Aim for warm p95 ≤5 seconds for a 100-person run. | Record Mac model, Docker limits, versions, dataset and elapsed times. After warmup run the roster on Synthea and each preset on scenario-capable profiles 20 times, report p50/p95, errors and peak memory. Count timeouts as failures. |
 
 ## Quality and trust boundaries
 

@@ -235,3 +235,37 @@ it("keeps zero matches, medication and vaccine scope explicit with return naviga
   expect(screen.getByText(/Orders cannot establish/)).toBeDefined();
   expect(screen.getByText(/establish immunity/)).toBeDefined();
 });
+
+it("shows the order evidence boundary and makes matches and uncertainty easy to review", () => {
+  render(
+    <Results
+      stale={false}
+      result={{
+        ...result,
+        query: {
+          ...result.query,
+          criteria: {
+            all: [{ kind: "medicationOrder", set: "product.v1", months: 6 }],
+          },
+        },
+        provenance: {
+          kind: "simulation",
+          templateId: "recall",
+          revision: 1,
+          edited: true,
+        },
+      }}
+    />,
+  );
+  expect(
+    screen.getByText(/1 of 3 eligible patients have matching orders/),
+  ).toBeDefined();
+  expect(screen.getByText(/cannot confirm dispensing/)).toBeDefined();
+  expect(screen.getByText(/2 Jul 2025 through 1 Jan 2026/)).toBeDefined();
+  click("Review 1 match");
+  expect(visibleIds()).toEqual(["A"]);
+  click("Inspect 1 unclear case");
+  expect(visibleIds()).toEqual(["B"]);
+  click("Inspect B");
+  expect(screen.getByText("Why is this person listed?")).toBeDefined();
+});

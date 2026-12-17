@@ -105,3 +105,34 @@ it("exposes all six validated query drafts, rejects altered and duplicate IDs, a
   await expect(loadCatalog(signal)).rejects.toThrow();
   expect((await loadCatalog(signal)).presets).toEqual([]);
 });
+
+it("supports the six demo questions only on a known demo revision with the complete catalog", async () => {
+  const demo = { ...dataset, revision: "demo.v1", patients: 250 };
+  const body = { ready: true, dataset: demo, gemmaEnabled: true, ...catalog };
+  const get = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json(body))
+    .mockResolvedValueOnce(Response.json({ ...body, presets: [] }))
+    .mockResolvedValueOnce(
+      Response.json({ ...body, dataset: { ...demo, revision: "demo.v2" } }),
+    );
+  vi.stubGlobal("fetch", get);
+  const source = await loadCatalog(signal);
+  expect(source.gap).toBe(true);
+  expect(source.gemmaEnabled).toBe(true);
+  expect(source.presets).toHaveLength(6);
+  await expect(loadCatalog(signal)).rejects.toThrow();
+  await expect(loadCatalog(signal)).rejects.toThrow();
+});
+
+it("forwards the optional Gemma capability on the reference catalog", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({ ready: true, dataset, ...catalog, gemmaEnabled: true }),
+      ),
+  );
+  expect((await loadCatalog(signal)).gemmaEnabled).toBe(true);
+});

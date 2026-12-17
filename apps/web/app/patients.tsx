@@ -74,7 +74,7 @@ function Evidence({
         Synthetic patient · Age {row.age ?? "unknown"} · Administrative gender{" "}
         {row.gender ?? "missing"}
       </p>
-      <h3>Finding</h3>
+      <h3>Why is this person listed?</h3>
       <strong>{row.reason}</strong>
       <p>
         {result.interval

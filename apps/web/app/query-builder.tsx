@@ -1,5 +1,11 @@
 import { useId } from "react";
-import type { Expression, Leaf, Group } from "@fhirwatch/domain";
+import {
+  intervalFor,
+  type Expression,
+  type Leaf,
+  type Group,
+  type Query,
+} from "@fhirwatch/domain";
 
 const templates = [
   { label: "Age in years", leaf: { kind: "age", min: 18 } },
@@ -35,7 +41,17 @@ export function countRules(expr: Expression): number {
   );
 }
 
-function describeLeaf(rule: Leaf) {
+const date = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+export function snapshotDate(day: string) {
+  return date.format(new Date(day));
+}
+
+export function describeLeaf(rule: Leaf, asOf: string, historyStart?: string) {
   if (rule.kind === "age") {
     if (rule.min == null) return "age up to " + rule.max;
     if (rule.max == null) return "age " + rule.min + " or older";
@@ -44,30 +60,97 @@ function describeLeaf(rule: Leaf) {
   if (rule.kind === "condition") return "active, confirmed diabetes";
   const fact =
     rule.kind === "medicationOrder"
-      ? "product A order"
+      ? "active or completed Product A order"
       : rule.kind === "immunization"
-        ? "completed vaccine A dose"
+        ? "completed Vaccine A dose"
         : "qualifying HbA1c result";
-  const time =
-    rule.months == null
-      ? "in available history"
-      : "in the last " +
-        rule.months +
-        (rule.months === 1 ? " month" : " months");
+  const start =
+    rule.months == null ? historyStart : intervalFor(asOf, rule.months).start;
+  const time = start
+    ? "from " +
+      snapshotDate(start) +
+      " through " +
+      snapshotDate(asOf) +
+      " (UTC)"
+    : "in available history through " + snapshotDate(asOf);
   const prefix =
     "expect" in rule && rule.expect === "noRecord"
       ? "no recorded "
       : "recorded ";
+  if (rule.kind === "medicationOrder") return "an " + fact + " written " + time;
   return prefix + fact + " " + time;
 }
 
-export function describe(expr: Expression): string {
+function describe(
+  expr: Expression,
+  asOf: string,
+  historyStart?: string,
+): string {
   if ("everyone" in expr) return "everyone";
   return children(expr)
     .map((item) =>
-      "kind" in item ? describeLeaf(item) : "(" + describe(item) + ")",
+      "kind" in item
+        ? describeLeaf(item, asOf, historyStart)
+        : "(" + describe(item, asOf, historyStart) + ")",
     )
     .join("all" in expr ? " AND " : " OR ");
+}
+
+export function QuerySummary({
+  query,
+  historyStart,
+  completed = false,
+  notesOnly = false,
+}: {
+  completed?: boolean;
+  notesOnly?: boolean;
+  query: Query;
+  historyStart?: string;
+}) {
+  const { population, criteria, asOf } = query;
+  const who =
+    "everyone" in population
+      ? "everyone"
+      : "patients matching " + describe(population, asOf);
+  const what =
+    "everyone" in criteria
+      ? "all eligible patients"
+      : describe(criteria, asOf, historyStart);
+  const leaves = new Set<Leaf["kind"]>();
+  function collect(group: Expression) {
+    if (!("everyone" in group))
+      for (const item of children(group)) {
+        if ("kind" in item) leaves.add(item.kind);
+        else collect(item);
+      }
+  }
+  collect(criteria);
+  return (
+    <>
+      {!notesOnly && (
+        <p>
+          {completed ? "Checked" : "Check"} {who} as of {snapshotDate(asOf)}.{" "}
+          {completed ? "Searched for" : "Look for"} {what}.
+        </p>
+      )}
+      {leaves.has("medicationOrder") && (
+        <p className="scope-note">
+          Orders cannot confirm dispensing, use or receipt of a specific lot.
+        </p>
+      )}
+      {leaves.has("immunization") && (
+        <p className="scope-note">
+          These records cannot establish immunity or exposure. A dose documented
+          as not given is shown separately from missing evidence.
+        </p>
+      )}
+      {leaves.has("observation") && (
+        <p className="scope-note">
+          A missing result does not establish that a test was skipped.
+        </p>
+      )}
+    </>
+  );
 }
 
 type RuleControls = { rule: Leaf; onChange: (rule: Leaf) => void };
@@ -131,8 +214,8 @@ function AgeFields({
 export function RuleFields({
   rule,
   onChange,
-  recall = false,
-}: RuleControls & { recall?: boolean }) {
+  guided = false,
+}: RuleControls & { guided?: boolean }) {
   const id = useId();
   if (rule.kind === "age") return <AgeFields rule={rule} onChange={onChange} />;
   if (rule.kind === "condition") return null;
@@ -141,7 +224,7 @@ export function RuleFields({
     (!Number.isInteger(rule.months) || rule.months < 1 || rule.months > 24);
   return (
     <>
-      {"expect" in rule && (
+      {!guided && "expect" in rule && (
         <label>
           Evidence
           <select
@@ -159,7 +242,7 @@ export function RuleFields({
           </select>
         </label>
       )}
-      {!recall && (
+      {!guided && (
         <label className="qb-history">
           <input
             type="checkbox"

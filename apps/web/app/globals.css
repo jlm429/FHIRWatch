@@ -494,7 +494,7 @@ tbody th {
   color: #a13e23;
 }
 dl > div,
-li {
+.system li {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -503,12 +503,12 @@ li {
   gap: 8px;
 }
 dl > div + div,
-li + li,
+.system li + li,
 .note {
   border-top: 1px solid #e6edf0;
 }
 dt,
-li time,
+.system li time,
 .duration,
 .note {
   color: var(--muted);
@@ -617,7 +617,7 @@ dd {
     content: attr(data-field) " · ";
     color: var(--muted);
   }
-  li {
+  .system li {
     font-size: 0.85rem;
     flex-wrap: wrap;
   }
@@ -637,4 +637,15 @@ dd {
   .source-meta {
     font-size: 0.76rem;
   }
+}
+.masthead {
+  background: #102e40;
+  color: #fff;
+  border-bottom: 3px solid #0d827d;
+}
+.watch-brand {
+  color: #70e0ce;
+}
+.intro h1 {
+  font-size: clamp(1.65rem, 3.05vw, 2.25rem);
 }

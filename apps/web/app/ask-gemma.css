@@ -1,0 +1,136 @@
+.gemma {
+  padding: clamp(14px, 2vw, 24px);
+  display: grid;
+  gap: 14px;
+}
+.gemma textarea {
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.5;
+  display: block;
+  resize: vertical;
+  width: 100%;
+  border: 1px solid #7995a0;
+  padding: 12px;
+  margin-top: 5px;
+  border-radius: 9px;
+  color: #102e40;
+  background: white;
+}
+.gemma .example {
+  font-size: 0.91rem;
+  text-align: left;
+  background: #e7f7f4;
+  color: #065450;
+  padding: 10px;
+  border-radius: 8px;
+}
+.gemma p:empty {
+  display: none;
+}
+.questions .ask-gemma {
+  background: #eeedff;
+  color: #473892;
+  border: 1px solid #c8c0fb;
+  font-weight: 650;
+  justify-content: center;
+}
+.questions .ask-gemma[aria-pressed="true"] {
+  background: #473892;
+  color: white;
+}
+
+.questions .ask-gemma {
+  margin-top: 8px;
+}
+.results[hidden] {
+  display: none;
+}
+
+.gemma .clarification {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: #f5f4ff;
+  border-radius: 10px;
+  border-left: 3px solid #6655ba;
+  overflow-wrap: anywhere;
+}
+.gemma .clarification p {
+  font-weight: 600;
+  color: #362d73;
+}
+.gemma textarea[aria-invalid="true"] {
+  border-color: #aa3a29;
+}
+.gemma #draft-status {
+  overflow-wrap: anywhere;
+}
+.interpretation {
+  overflow-wrap: anywhere;
+}
+.interpretation .question-text {
+  font-size: 1.05rem;
+  line-height: 1.45;
+  color: #213b51;
+  font-weight: 500;
+}
+.criteria-card {
+  background: #eff8f7;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-block: 14px;
+}
+.criteria-card h3 {
+  color: #05655e;
+}
+.criteria-card ul {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 7px;
+  padding-left: 1.1em;
+  list-style: disc;
+  font-size: 0.97rem;
+}
+.criteria-card li::marker {
+  color: var(--accent);
+}
+.criteria-card p,
+.interpretation .verify {
+  font-size: 0.85rem;
+  color: #445f70;
+}
+.interpretation .omitted {
+  color: #754207;
+  background: #fff5dc;
+  border-left: 4px solid #cb811a;
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+.query-tools {
+  display: flex;
+  gap: 8px 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.query-tools a,
+.query-tools button {
+  font-size: 0.9rem;
+  margin: 0;
+}
+.query-tools button {
+  padding-left: 0;
+}
+.interpretation .json-detail {
+  margin-top: 5px;
+}
+@media (max-width: 860px) {
+  .workspace:has(.gemma) .search-column {
+    order: -1;
+  }
+  .workspace:has(.interpretation) .search-column {
+    order: -1;
+  }
+}

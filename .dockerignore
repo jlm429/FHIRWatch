@@ -24,3 +24,5 @@
 !tools/fixtures/transport.ts
 **/*.test.ts
 **/*.test.tsx
+
+!tools/fixtures/demo.ts

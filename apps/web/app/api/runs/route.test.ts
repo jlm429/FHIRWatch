@@ -427,3 +427,24 @@ it("accepts equivalent unedited rules, the initial roster and explicitly edited 
   expect(edited.type).toBe("success");
   expect(edited.result.provenance.edited).toBe(true);
 });
+it("checks Gemma template identity before executing a confirmed draft", async () => {
+  const read = hospital();
+  const provenance = {
+    kind: "gemma",
+    templateId: "hba1cGap",
+    revision: 1,
+    edited: false,
+  };
+  expect((await post({ query: roster, provenance })).status).toBe(400);
+  expect(
+    (
+      await post({
+        query: roster,
+        provenance: { ...provenance, templateId: "roster" },
+      })
+    ).status,
+  ).toBe(400);
+  expect(read).not.toHaveBeenCalled();
+  const frames = await events(await post({ query: gap, provenance }));
+  expect(frames.at(-1).result.provenance).toEqual(provenance);
+});

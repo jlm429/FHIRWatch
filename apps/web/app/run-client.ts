@@ -28,9 +28,11 @@ export async function loadCatalog(signal: AbortSignal): Promise<Catalog> {
   const {
     dataset,
     presets: entries,
+    gemmaEnabled,
     terminologyDigest,
   } = catalogSchema.parse(await response.json());
-  const gap = dataset.revision === "curated.v1";
+  const gap =
+    dataset.revision === "curated.v1" || dataset.revision === "demo.v1";
   if (gap) {
     if (
       entries.length !== presetIds.length ||
@@ -41,7 +43,13 @@ export async function loadCatalog(signal: AbortSignal): Promise<Catalog> {
     throw new Error("Unsupported dataset");
   const schema = querySchema(dataset.asOf, dataset.historyStart, gap);
   const presets = entries.map((p) => ({ ...p, query: schema.parse(p.query) }));
-  return { dataset, gap, terminologyDigest, presets };
+  return {
+    dataset,
+    gap,
+    terminologyDigest,
+    presets,
+    ...(gemmaEnabled !== undefined ? { gemmaEnabled } : {}),
+  };
 }
 
 export async function runQuery(

@@ -2,16 +2,16 @@
 
 **Explore patient populations. Trace each finding back to the evidence.**
 
-FHIRWatch aims to help healthcare teams identify groups of patients who may need follow-up and understand why each person appears on a list.
+FHIRWatch helps healthcare teams find patients who may need follow-up and understand the evidence behind each match. It runs locally against a simulated hospital with **250 synthetic patients**, using the same HL7 FHIR R4 REST interface a hospital system would expose.
 
-Consider a team looking for patients with diabetes who have no recorded HbA1c result in the past year. A pending lab result, a missing record and a failed search call for different responses. The design keeps those cases separate so a team can see what the data supports.
+> “Show me diabetic patients between 50 and 70 who haven't had an A1c test in nine months.”
 
-**M4 · Local prototype · Synthetic data only**
+In the demo, 23 people meet the age and diabetes criteria. **12 have no qualifying result on file**, 3 have unclear evidence and 8 have a recorded result. A missing result alone cannot tell us whether the test was performed.
 
-Build a population query, compare groups in a chart, or simulate a medication recall or disease outbreak. Each path runs through the same engine against a local HL7 FHIR R4 hospital. Inspect the evidence for any finding. If a search is incomplete, the dashboard withholds the counts and offers a retry.
+Ask the optional local Gemma model, build and save filters visually, or investigate a simulated recall or outbreak. Each path uses the same TypeScript query engine. The dashboard shows the criteria, flags any recognized omissions and lets you inspect individual evidence. No real patient data, cloud account or external AI key is required.
 
 <p align="center">
-  <a href="docs/images/fhirwatch-m4.png"><img src="docs/images/fhirwatch-m4.png" width="600" alt="The visual builder and an interactive chart showing recorded diabetes prevalence by administrative gender across 12 synthetic patients"></a>
+  <a href="docs/images/fhirwatch-m5.png"><img src="docs/images/fhirwatch-m5.png" width="600" alt="FHIRWatch showing the age, diabetes and HbA1c filters interpreted from a question and the resulting population counts"></a>
 </p>
 
 ## How we build with agents
@@ -24,23 +24,25 @@ FHIRWatch is also a case study in **human-directed, agentic software engineering
 | [Superpowers](https://github.com/obra/superpowers) | Guides test-driven development. Reproduce the failure, make the smallest change that passes, then verify the result independently. |
 | [BEADS](https://github.com/gastownhall/beads) | Tracks work, dependencies, blockers and review outcomes across sessions. The local database stays out of Git. Verification reports preserve the results for readers. |
 
-### A review that changed the test
+### What independent review caught
 
-A reviewer asked what would happen if someone typed an incomplete number into the outbreak simulator. In Chrome, typing `4e` silently removed the upper age limit and broadened the search. The team reproduced it, added regression tests and verified in Chrome that the dashboard now blocks the query until the input is corrected or cleared.
+An early Gemma search could quietly drop a second requirement. Reviewers reproduced the failure with lab and vaccination questions. We added tests that check the **exact filters and omissions**. The UI now identifies what it searched and what it left out. The [evaluation record](docs/m5-verification.md#independent-evaluation) also documents questions the prototype still struggles to understand.
 
-Before publication, a separate agent performs a focused backend security review. The [review gates](docs/metaswarm-setup.md#review-and-enforcement-smoke-test) depend on agent compliance. GitHub does not enforce them yet.
+Before publication, a separate agent reviews backend security. These [review gates](docs/metaswarm-setup.md#review-and-enforcement-smoke-test) rely on agent compliance. GitHub enforcement is planned.
 
 ## Engineering for the long term
 
 | Quality attribute | What the prototype demonstrates |
 | --- | --- |
 | Interoperability and maintainability | The TypeScript and Next.js app talks to HAPI FHIR through its REST API. Only the hospital service accesses PostgreSQL. |
-| Reliability and auditability | Interrupted loads resume. A changed record or extra patient prevents the dashboard from reporting a verified dataset. [Expected results](tools/fixtures/oracle.json) are frozen before the query engine is built. |
+| Reliability and auditability | Interrupted loads resume. A changed record or extra patient prevents the dashboard from reporting a verified dataset. Frozen [expected counts](tools/fixtures/demo-oracle.json) check the six demo searches. |
 | Privacy and security | Only the dashboard is exposed on localhost. The browser receives a verified summary and scoped evidence for each synthetic patient. Hospital and database services stay private. |
 | Testability and accessibility | All four coverage measures exceed the [80% threshold](.coverage-thresholds.json). Browser checks exercised keyboard navigation, mobile layouts and recovery from failure. |
-| Portability and scalability | Both profiles ran on Apple Silicon with Docker Compose. The 100-patient profile exercised pagination and offline startup. Production scale and high availability remain open questions. |
+| Portability and scalability | Three profiles ran on Apple Silicon with Docker Compose. The 100-patient profile exercised pagination and offline startup. Production scale and high availability remain open questions. |
 
 ## Milestones
+
+See the [changelog](CHANGELOG.md) for changes by milestone.
 
 | Stage | Outcome | Status |
 | --- | --- | --- |
@@ -48,16 +50,19 @@ Before publication, a separate agent performs a focused backend security review.
 | [M2 · Synthetic data](docs/m2-verification.md) | 12 curated patients for correctness and 100 Synthea patients for scale experiments | Complete |
 | [M3 · First population query](docs/m3-verification.md) | Patient roster, HbA1c record gaps and supporting evidence | Complete |
 | [M4 · Interactive exploration](docs/m4-verification.md) | Visual query builder, population charts and simulated recalls and outbreaks | Complete |
-| M5 · Release evaluation | End-to-end verification, CI and measured performance | Planned |
+| [M5 · Guided exploration](docs/m5-verification.md) | 250 patients, saved searches and optional local Gemma with automatic results | Complete |
+| M6 · Release evaluation | End-to-end verification, CI and measured performance | Planned |
 
 ## Run locally
 
 With Docker Compose and Buildx available, run this from the repository root.
 
 ```sh
-docker compose up --build --wait
+FHIRWATCH_PROFILE=demo docker compose up --build --wait
 ```
 
-Open [FHIRWatch](http://127.0.0.1:3000/) and look for **12 patients** on **curated.v1**. Select **Recorded diabetes prevalence**, press **Run** and select a bar to inspect the patients in that group. The [local runbook](docs/local-development.md) covers installation, the larger dataset and recovery.
+Open [FHIRWatch](http://127.0.0.1:3000/) and choose **Diabetes across groups → Compare groups**. Select a bar to explore the patients behind it. Use **Build your own → Save search** to keep a query in this browser.
+
+The standard stack runs without AI. With [local Gemma enabled](docs/local-development.md#optional-local-gemma), **Ask Gemma** opens first. Try the example above and verify the search summary against your question. See the [runbook](docs/local-development.md) for other datasets, reproducible evaluations and recovery.
 
 [Project brief](docs/kickoff/requirements.md) · [Architecture](docs/kickoff/architecture.md) · [Query semantics](docs/kickoff/query-contract.md) · [Delivery plan](docs/kickoff/implementation-plan.md) · [Agent setup](docs/metaswarm-setup.md)

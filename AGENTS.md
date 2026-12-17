@@ -8,7 +8,7 @@ This project uses [metaswarm](https://github.com/dsifry/metaswarm), a multi-agen
 - Reproduce bugs end to end before changing code. For UI work, verify interaction, layout, copy, spacing, responsiveness, and accessibility.
 - Use no em dashes in prose, code comments, documentation, commits, or PR text. Keep agent names out of commit co-author fields.
 - Never read, print, summarize, copy, commit, or expose `.env`, `.env.*`, API keys, tokens, credentials, or service account files. Document required secret variable names only in `.env.example`. Stop and alert the human reviewer if a secret is exposed.
-- M2 covers synthetic fixtures, loading and verified dataset metadata. Keep work within the authorized milestone in `docs/kickoff/implementation-plan.md`. Obtain explicit approval before committing or pushing changes or opening a PR.
+- Follow the latest owner-approved milestone in `docs/kickoff/implementation-plan.md`. Obtain explicit approval before committing or pushing changes or opening a PR.
 - Use only synthetic data. Access hospital records through the private FHIR R4 REST interface. Run the write probe only on a dedicated test stack. Keep patient data out of logs and agent inputs.
 
 ## How to Work in This Project

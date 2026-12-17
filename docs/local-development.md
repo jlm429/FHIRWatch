@@ -14,16 +14,17 @@ Open [FHIRWatch](http://127.0.0.1:3000/). Expect **12 patients**, **curated.v1**
 
 ### Try the first population query
 
-The dashboard loads the roster automatically once. Choose **Diabetes · HbA1c record gap**, leave **Lookback** at 12 months and press **Run**. Of six eligible patients, two have no qualifying record, two have unclear evidence and two have a recorded result. Use **Inspect** to see why. Press Escape to return focus. **Run details** shows the executed query, verified resource counts, pages, join rule and run identity.
+The default stack opens the roster. Choose **Missing HbA1c results**, leave **Lookback** at 12 months and press **Find record gaps**. Of six eligible patients, two have no qualifying record, two have unclear evidence and two have a recorded result. Use **Inspect** to see why. Press Escape to return focus. **Run details** shows the executed query, verified resource counts, pages, join rule and run identity.
 
-Changing the lookback marks the previous result stale. Run again to apply changes. The curated history supports 1 through 24 whole months. **Reset** restores the roster draft and **Run** retrieves it. If the search fails, check the services and select **Retry**. A retry starts a new scan. Refreshing the page clears the previous run.
+Changing the lookback clears the previous result. Run again to apply changes. The curated history supports 1 through 24 whole months. **Reset** restores the roster draft and **Refresh roster** retrieves it. If the search fails, check the services and select **Retry**. A retry starts a new scan. Refreshing the page clears the previous run.
 
 ### Explore groups and simulate events
 
-- In **Explore**, select **Recorded diabetes prevalence** and press **Run**. Select a bar or use **View as data** to filter patients. Clear the filter to restore the full list. The numerator and denominator in the summary stay fixed.
-- Use **Reset** in Explore to start a new draft. Add rules for the population and the criteria separately. **All** means AND and **Any** means OR. Use **Add group** to combine them. The editor accepts up to eight rules across both sections and two levels of groups. Check the preview before pressing **Run**.
-- In **Simulate**, choose **Medication recall** or **Disease outbreak**. Adjust the lookback or age bounds. Press **Run** to search or **Open in Explore** to inspect and edit the translated rules. No alert is sent. Compare the query hash and evidence with the corresponding preset.
-- The scale profile supports the paged roster only. All six scenarios require the curated profile. See [M4 verification](m4-verification.md) for the expected counts.
+- Choose **Diabetes across groups**, then **Compare groups**. Select a bar or use **View as data** to filter. Clearing the filter restores the table. The summary denominator stays fixed.
+- Choose **Build your own** or **Edit all filters** for nested rules. **All** means AND and **Any** means OR. Combine up to eight rules across two levels. Review the preview before selecting **Find patients**.
+- In the builder, select **Save search**, enter a unique name without patient details and choose **Save**. Reopen it under **Saved searches** to preview and run it. Use **Manage** to hide a default or remove a custom search. **Restore defaults** brings back hidden defaults only. The browser keeps names, filters and hidden defaults for this dataset. It does not automatically save prompts or patient records.
+- Under **Simulate an event**, choose **Medication recall** or **Disease outbreak**. Read the notice, change the lookback or ages and check the dates and criteria. **Open in Explore** copies the simulation for editing. No alert is sent. A matching order cannot prove receipt of a particular lot.
+- The six questions work on curated and demo. Synthea supports the paged roster only.
 
 ### Apple Silicon setup
 
@@ -54,7 +55,14 @@ docker compose up --build --wait
 
 ## Synthetic profiles
 
-The default `curated` profile covers six known cases with fixed expected results. Its 42 resources include 12 patients. The separate `synthea` scale profile contains 100 patients and 176 linked conditions. It has no clinical presets. Both are packaged locally, so startup requires no data download or host Java. See [profile generation](../tools/fixtures/synthea.md) and [M2 evidence](m2-verification.md).
+The default `curated` profile covers six known cases with fixed expected results. Its 42 resources include 12 patients. The separate `synthea` scale profile contains 100 patients and 176 linked conditions. It has no clinical presets. The `demo` profile builds 250 synthetic patients with 784 resources in memory. All three profiles are packaged locally, so startup requires no data download or host Java. See [profile generation](../tools/fixtures/synthea.md) and [M2 evidence](m2-verification.md).
+
+For the larger demo on port 3000, select the profile for every Compose command in this shell. Stop the previous stack before switching. The volumes are distinct. To return to the default, stop the demo, unset `FHIRWATCH_PROFILE` and start again.
+
+```sh
+export FHIRWATCH_PROFILE=demo
+docker compose up --build --wait
+```
 
 To run a second stack at [port 3102](http://127.0.0.1:3102/) without affecting the default hospital, use the following command. It starts a second JVM and database.
 
@@ -67,6 +75,64 @@ Stop that stack while keeping its volumes.
 ```sh
 FHIRWATCH_PROFILE=synthea FHIRWATCH_PORT=3102 docker compose -p fhirwatch_scale down
 ```
+
+## Optional local Gemma
+
+The standard stack needs no model. To try Gemma search, use the demo or curated profile. Keep prompts synthetic and avoid personal information. Review the [model terms and listing](https://ollama.com/library/gemma3:4b-it-q4_K_M) before downloading. Allow extra space for the runtime image and weights. Check the registry manifest with Node 24+ before pulling. Abort if the pinned digest differs or total model bytes exceed 10 GB. Run these commands from the repo root in a shell with Docker access.
+
+```sh
+(
+set -eu
+node --input-type=module -e '
+  import { createHash } from "node:crypto";
+  const response = await fetch("https://registry.ollama.ai/v2/library/gemma3/manifests/4b-it-q4_K_M");
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (!response.ok || createHash("sha256").update(bytes).digest("hex") !== "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7") process.exit(1);
+  const m = JSON.parse(bytes);
+  const total = [m.config,...m.layers].reduce((n, l) => n + l.size, 0);
+  if (!Number.isSafeInteger(total) || total > 10000000000) process.exit(1);
+  console.log(total, "bytes");
+'
+image=$(docker compose -f compose.yaml -f compose.gemma.yaml config --images ollama)
+docker run --rm --entrypoint /bin/sh -v fhirwatch_gemma3_4b:/root/.ollama/models "$image" -ec '
+  ollama serve >/dev/null 2>&1 &
+  for i in 1 2 3 4 5; do ollama list >/dev/null 2>&1 && break; sleep 1; done
+  ollama pull gemma3:4b-it-q4_K_M
+  echo "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7  /root/.ollama/models/blobs/sha256-68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7" | sha256sum -c -
+  ollama list
+'
+)
+```
+
+The download uses a temporary container with registry access. Inference uses an internal network and no published port. Use the same two files for subsequent commands.
+
+```sh
+export FHIRWATCH_PROFILE=demo
+docker compose -f compose.yaml -f compose.gemma.yaml config --format json | node tools/check-gemma.ts
+docker compose -f compose.yaml -f compose.gemma.yaml up --build --wait
+```
+
+**Ask Gemma** opens first. Try the example and select **Search with Gemma**. This authorizes a read-only search that runs automatically after validation. Check the full question, filter summary and dates for diabetes, ages 50 through 70 and nine months without a recorded HbA1c result. Expand **Query JSON** to verify the exact filters. The patient list initially shows matches.
+
+- Use **Edit question** to try “Older people with diabetes”. Answer “65 and older” and select **Continue search**.
+- Try “Diabetic patients with lab results but no HbA1c in nine months” for a partial search. Check that **Not applied** lists “lab results”. The search can include people without any lab results.
+- Use **Edit filters** to adjust the search and run manually. If Gemma declines a question, try a saved search or the builder.
+
+To return to manual operation, run `docker compose -f compose.yaml -f compose.gemma.yaml down` then `docker compose up --wait`. The dedicated model volume persists. To reclaim just the model files later, with the optional service down and no other users of the volume, remove only `fhirwatch_gemma3_4b` through Docker volume management. This requires another download before re-enabling Gemma. Preserve all hospital volumes.
+
+### Replay the Gemma test sets
+
+Use the demo profile with Gemma enabled and install the development dependencies. Run one command at a time from the repository root. Leave Ask Gemma idle during each run because the endpoint accepts one draft at a time.
+
+| Command | Cases | Checks |
+| --- | ---: | --- |
+| `node tools/gemma-eval.ts --evidence` | 11 | Combined age and HbA1c example, vaccine and lab wording, partial queries and omission warnings, two-step clarification |
+| `node tools/gemma-eval.ts` | 60 | Six guided question families and ambiguity, unsupported and adversarial controls |
+| `node tools/gemma-eval.ts --blind` | 24 | Independently authored paraphrases and controls, held out for the initial score |
+
+The [evaluator](../tools/gemma-eval.ts) contains synthetic questions and hand-defined expectations. The [independent set](../tools/gemma-blind.json) has its own file. All three sets now serve as regression tests. Use fresh, unseen questions to measure generalization and keep evaluation cases out of training data.
+
+The evaluator posts only to the loopback draft endpoint. It compares the whole canonical query, template and exact omissions for drafts and the response kind for refusals and clarifications. Each clarification turn is a separate request. It prints case IDs, outcomes, differing field paths and timings, and exits nonzero for any miss. It never runs a patient search. For a cold first sample, unload the model first with `docker compose -f compose.yaml -f compose.gemma.yaml exec ollama ollama stop gemma3:4b-it-q4_K_M`. Otherwise the first latency can be warm. See [measured limitations](m5-verification.md).
 
 ## Verify hospital persistence
 
@@ -125,4 +191,4 @@ Vitest includes unimported source and loads all four 80% thresholds from [the re
 | `tools/fixtures` | Frozen resources, catalog, oracle, digest checks, verified read-only scans and one-shot FHIR loader |
 | `tools/probe.ts` | Opt-in transaction and persistence verification |
 
-See the [M4 verification record](m4-verification.md), [M3 verification record](m3-verification.md), [M2 verification record](m2-verification.md), [M1 verification record](m1-verification.md), [kickoff brief](kickoff/requirements.md), [architecture](kickoff/architecture.md), [milestones](kickoff/implementation-plan.md) and [Metaswarm setup](metaswarm-setup.md).
+See the [M5 verification record](m5-verification.md), [M4 verification record](m4-verification.md), [M3 verification record](m3-verification.md), [M2 verification record](m2-verification.md), [M1 verification record](m1-verification.md), [kickoff brief](kickoff/requirements.md), [architecture](kickoff/architecture.md), [milestones](kickoff/implementation-plan.md) and [Metaswarm setup](metaswarm-setup.md).

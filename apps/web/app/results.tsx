@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { isGapQuery } from "@fhirwatch/domain";
+import { QuerySummary } from "./query-builder";
 import { Patients } from "./patients";
 import type { Result, Trace } from "./run-client";
 import "./results.css";
@@ -22,10 +23,25 @@ export function SearchTrace({ trace }: { trace: Trace[] }) {
 }
 
 function RunDetails({ result }: { result: Result }) {
+  const { provenance } = result;
   const resources = result.trace.map((item) => item.resource);
   return (
     <details className="audit">
       <summary>Run details</summary>
+      {provenance && (
+        <p className="run-origin">
+          {provenance.kind === "simulation"
+            ? "Simulation"
+            : provenance.kind === "preset"
+              ? "Preset"
+              : provenance.kind === "gemma"
+                ? "Gemma search"
+                : "Builder"}{" "}
+          · {provenance.templateId} v{provenance.revision}
+          {provenance.edited ? " · edited" : ""}
+        </p>
+      )}
+
       <p>
         Verified FHIR R4 metadata, then checked each search against the
         snapshot. Each eligible patient counts once.
@@ -120,6 +136,10 @@ function Comparison({
           {table ? "View as chart" : "View as data"}
         </button>
       </div>
+      <p className="chart-hint">
+        Select a group to see patients. Percentages use eligible people in each
+        group.
+      </p>
       {table ? (
         <table aria-label={"Matches by " + label} className="group-data">
           <thead>
@@ -177,14 +197,16 @@ const views = {
 type View = keyof typeof views;
 function Drilldown({ result, roster }: { result: Result; roster: boolean }) {
   const [group, setGroup] = useState<string>();
-  const [view, setView] = useState<View>("All eligible");
+  const defaultView =
+    result.provenance?.kind === "gemma" && !roster ? "Matches" : "All eligible";
+  const [view, setView] = useState<View>(defaultView);
   const grouped = result.query.groupBy !== "none" && result.groups.length > 0;
   const filtered = result.rows.filter((r) => !group || r.group === group);
   const rows = filtered.filter((row) => views[view].includes(row.status));
   const eligibleLabel = view === "All eligible" ? "Eligible patients" : view;
   function chooseGroup(label?: string) {
     setGroup(label);
-    setView("All eligible");
+    setView(defaultView);
   }
   return (
     <>
@@ -229,7 +251,20 @@ function Drilldown({ result, roster }: { result: Result; roster: boolean }) {
                     setView(name as View);
                   }}
                 >
-                  {name} <span>{count}</span>
+                  {name === "Matches" &&
+                  result.provenance?.templateId === "recall" ? (
+                    "Review " + count + (count === 1 ? " match" : " matches")
+                  ) : name === "Unclear" &&
+                    result.provenance?.templateId === "recall" ? (
+                    "Inspect " +
+                    count +
+                    " unclear " +
+                    (count === 1 ? "case" : "cases")
+                  ) : (
+                    <>
+                      {name} <span>{count}</span>
+                    </>
+                  )}
                 </button>
               );
             })}
@@ -247,16 +282,34 @@ function Drilldown({ result, roster }: { result: Result; roster: boolean }) {
   );
 }
 
+function outcome(query: Result["query"]) {
+  const { criteria } = query;
+  if ("everyone" in criteria) return "match";
+  const items = "all" in criteria ? criteria.all : criteria.any;
+  const rule = items[0];
+  if (items.length !== 1 || !rule || !("kind" in rule)) return "match";
+  switch (rule.kind) {
+    case "medicationOrder":
+      return "have matching orders";
+    case "condition":
+      return "have recorded diabetes";
+    case "observation":
+      return rule.expect === "noRecord"
+        ? "have no qualifying HbA1c result on file"
+        : "have a qualifying HbA1c result";
+    case "immunization":
+      return rule.expect === "noRecord"
+        ? "have no completed Vaccine A dose on file"
+        : "have a completed Vaccine A dose on file";
+    default:
+      return "match";
+  }
+}
+
 export function Results({ result, stale }: { result: Result; stale: boolean }) {
-  const { query, interval, eligible, matched, unknown, provenance } = result;
+  const { query, eligible, matched, unknown, provenance } = result;
   const gap = isGapQuery(query);
   const roster = "everyone" in query.population && "everyone" in query.criteria;
-  const target =
-    provenance?.kind === "simulation"
-      ? "query-editor"
-      : eligible
-        ? "criteria"
-        : "population";
   const title = roster
     ? "Patient roster"
     : gap
@@ -271,17 +324,6 @@ export function Results({ result, stale }: { result: Result; stale: boolean }) {
           <h2>{title}</h2>
           <span className="elapsed">{result.elapsedMs} ms</span>
         </div>
-        {provenance && (
-          <p className="run-origin">
-            {provenance.kind === "simulation"
-              ? "Simulation"
-              : provenance.kind === "preset"
-                ? "Preset"
-                : "Builder"}{" "}
-            · {provenance.templateId} v{provenance.revision}
-            {provenance.edited ? " · edited" : ""}
-          </p>
-        )}
         {roster ? (
           <p>All {eligible} synthetic patients in this snapshot.</p>
         ) : (
@@ -289,16 +331,21 @@ export function Results({ result, stale }: { result: Result; stale: boolean }) {
             <p className="metric">
               {!eligible
                 ? "No eligible patients"
-                : `${matched} of ${eligible} eligible patients ${gap ? "have a record gap" : "match"}`}
+                : `${matched} of ${eligible} eligible patients ${gap ? "have a record gap" : outcome(query)}`}
             </p>
-            {interval && (
-              <p>
-                Searched {interval.start} through {query.asOf} (UTC). A gap
-                describes this dataset only.
+            <QuerySummary
+              query={query}
+              completed
+              notesOnly={provenance?.kind === "gemma"}
+            />
+            {result.uncertainEligibility > 0 && (
+              <p className="scope-note">
+                {result.uncertainEligibility} with unclear eligibility outside
+                this count.
               </p>
             )}
             {!matched && !stale && (
-              <a href={"#" + target}>
+              <a href="#query-editor">
                 {eligible ? "Edit criteria" : "Edit population"}
               </a>
             )}

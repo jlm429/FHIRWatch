@@ -3,6 +3,7 @@ import curated from "./curated.json" with { type: "json" };
 import synthea from "./synthea.json" with { type: "json" };
 import catalog from "./catalog.json" with { type: "json" };
 import manifest from "./manifest.json" with { type: "json" };
+import { demoResources } from "./demo.ts";
 import type { Resource } from "./snapshot.ts";
 
 // Hash the logical fixture, independent of pretty printing or JSON object key order.
@@ -22,11 +23,12 @@ export function digest(data: unknown) {
 }
 
 export function profile(name = process.env.FHIRWATCH_PROFILE ?? "curated") {
-  if (name !== "curated" && name !== "synthea")
+  if (name !== "curated" && name !== "synthea" && name !== "demo")
     throw new Error("Unsupported synthetic profile");
-  const resources: Resource[] = name === "curated" ? curated : synthea;
+  const resources: Resource[] =
+    name === "demo" ? demoResources() : name === "curated" ? curated : synthea;
   const summary = manifest[name];
-  const published = name === "curated" ? catalog : { presets: [], sets: {} };
+  const published = name !== "synthea" ? catalog : { presets: [], sets: {} };
   if (
     digest(resources) !== summary.digest ||
     digest(published) !== summary.catalogDigest ||

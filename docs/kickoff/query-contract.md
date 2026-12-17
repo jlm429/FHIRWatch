@@ -1,6 +1,6 @@
 # Query contract v1
 
-Proposal under A2 and A4. The execution engine accepts one vocabulary. Builder rows, preset parameters and event adapters construct the same data structure. Keep provenance in a separate envelope with input kind, template ID, revision and edit flag. No input chooses a host, URL, resource path, script, database expression or query language.
+Proposal under A2 and A4. The execution engine accepts one vocabulary. Builder rows, saved searches, presets, event adapters and validated Gemma drafts use the same data structure. Keep provenance in a separate envelope with input kind, template ID, revision and edit flag. No input chooses a host, URL, resource path, script, database expression or query language.
 
 ## Example specification
 
