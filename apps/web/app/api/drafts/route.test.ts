@@ -204,25 +204,27 @@ it("does not lose a same-day order qualifier", async () => {
     ).kind,
   ).toBe("unsupported");
 });
-it("does not replace a full-history request with a preset window", async () => {
-  fetchMock.mockResolvedValueOnce(prediction(sample("hba1cGap")));
-  expect(
-    (
-      await (
-        await ask({
-          question:
-            "Patients with diabetes and no HbA1c result in any of their records",
-        })
-      ).json()
-    ).kind,
-  ).toBe("unsupported");
-});
 it.each([
-  "Which patients with diabetes had a recorded A1c but no A1c result in the last 6 months?",
+  "Patients with diabetes and no HbA1c result in any of their records",
   "People with diabetes and no A1c in any of their lab records",
   "People with diabetes with missing A1c in all available lab records",
-])("does not drop evidence in %s", async (question) => {
+])(
+  "uses full history without imposing a preset window for %s",
+  async (question) => {
+    fetchMock.mockResolvedValueOnce(prediction(sample("hba1cGap")));
+    const result = await (await ask({ question })).json();
+    expect(result.query.population).toEqual({
+      all: [{ kind: "condition", set: "diabetes.v1" }],
+    });
+    expect(result.query.criteria.all).toEqual([
+      { kind: "observation", set: "hba1c.v1", expect: "noRecord" },
+    ]);
+  },
+);
+it("does not drop a separate positive A1c requirement", async () => {
   fetchMock.mockResolvedValueOnce(prediction(sample("hba1cGap")));
+  const question =
+    "Which patients with diabetes had a recorded A1c but no A1c result in the last 6 months?";
   expect((await (await ask({ question })).json()).kind).not.toBe("draft");
 });
 it.each([
@@ -283,6 +285,7 @@ it("uses a schema-grounded model specification for a combined question", async (
 it.each([
   { ageMin: null },
   { ageMax: 71 },
+  { search: "diabetes" },
   { lookbackMonths: 12 },
   { groupBy: "ageBand" },
 ])(
@@ -308,7 +311,7 @@ it.each([
     });
   },
 );
-it.each([{ search: "diabetes" }, { extra: "url" }, { ageMax: "70" }])(
+it.each([{ search: "productAOrders" }, { extra: "url" }, { ageMax: "70" }])(
   "rejects incompatible subjects or malformed fields %j",
   async (change) => {
     fetchMock.mockResolvedValueOnce(prediction({ ...gapSpec, ...change }));
@@ -426,8 +429,27 @@ it.each([
     expect((await (await ask({ question, answer })).json()).kind).toBe("draft");
   },
 );
+it("keeps a clarified period, warns about the omitted condition and ignores an invented age", async () => {
+  fetchMock.mockResolvedValueOnce(
+    prediction(sample("conditionOver65", { min: 65 })),
+  );
+  const result = await (
+    await ask({
+      question: "Who has diabetes and no recent HbA1c?",
+      answer: "12 months and asthma",
+    })
+  ).json();
+  expect(result).toMatchObject({
+    kind: "draft",
+    review: "adjusted",
+    omitted: ["asthma"],
+    query: { criteria: { all: [{ months: 12, expect: "noRecord" }] } },
+  });
+  expect(result.query.population).toEqual({
+    all: [{ kind: "condition", set: "diabetes.v1" }],
+  });
+});
 it.each([
-  ["Who has diabetes and no recent HbA1c?", "12 months and asthma"],
   ["Which older patients have diabetes?", "65+ with no diagnosis"],
   ["Show people over 65 with diabetes", "under 12"],
   ["Who hasn't had an A1c in 6 months?", "also list those without diabetes"],
@@ -692,4 +714,162 @@ it("shows Gemma how to clarify vague ages, periods and groupings without inventi
     ),
   ).toBe(true);
   expect(examples.some((e) => e.fields.search === "unsupported")).toBe(true);
+});
+
+it.each([
+  "patients over 40 w diabetes",
+  "pts >40 w/ diabetes",
+  "PTs older than forty w/diabetes",
+  "show me everybody over 40 with diabetes!",
+  "diabetics aged > 40",
+])(
+  "interprets shorthand like its expanded equivalent: %s",
+  async (question) => {
+    fetchMock.mockResolvedValueOnce(prediction(sample("unsupported")));
+    const result = await (await ask({ question })).json();
+    expect(result.kind).toBe("draft");
+    expect(result.query.population).toEqual({
+      all: [{ kind: "age", min: 41 }],
+    });
+    expect(result.query.criteria).toEqual({
+      all: [{ kind: "condition", set: "diabetes.v1" }],
+    });
+    expect(result.omitted).toBeUndefined();
+  },
+);
+it.each([
+  "patients over 40 who haven't had an a1c test",
+  "patients over 40 who haven’t had an A1C test ...",
+  "pts > 40 w/o an HbA1c",
+  "over forty with no A1c on file",
+  "patients over the age of 40 who have not had their A1C tested",
+  "patients over 40 w no a1c tests",
+  "anyone over 40 that hasnt had their A1C checked",
+  "patients over 40 who have never had an A1c",
+  "patients over 40 who have not been tested for HbA1c",
+])("does not infer diabetes or a lookback from %s", async (question) => {
+  fetchMock.mockResolvedValueOnce(
+    prediction(sample("hba1cGap", { min: 40, months: 12 })),
+  );
+  const result = await (await ask({ question })).json();
+  expect(result).toMatchObject({
+    kind: "draft",
+    review: "adjusted",
+    provenance: { edited: true },
+  });
+  expect(result.query.population).toEqual({ all: [{ kind: "age", min: 41 }] });
+  expect(result.query.criteria).toEqual({
+    all: [{ kind: "observation", set: "hba1c.v1", expect: "noRecord" }],
+  });
+});
+it("keeps an explicit lookback without inventing a condition or age", async () => {
+  fetchMock.mockResolvedValueOnce(prediction(sample("clarify")));
+  const result = await (
+    await ask({ question: "Who hasn't had an A1c test in the last 6 months?" })
+  ).json();
+  expect(result.query.population).toEqual({ everyone: true });
+  expect(result.query.criteria.all[0]).toMatchObject({
+    months: 6,
+    expect: "noRecord",
+  });
+});
+it("keeps explicit diabetes with shorthand and missing evidence", async () => {
+  fetchMock.mockResolvedValueOnce(prediction(sample("unsupported")));
+  const result = await (
+    await ask({ question: "pts >40 w diabetes w/o an A1c in 9 mos" })
+  ).json();
+  expect(result.query.population.all).toEqual([
+    { kind: "age", min: 41 },
+    { kind: "condition", set: "diabetes.v1" },
+  ]);
+  expect(result.query.criteria.all[0]).toMatchObject({
+    months: 9,
+    expect: "noRecord",
+  });
+});
+it("keeps the supported filters and flags unfamiliar wording", async () => {
+  fetchMock.mockResolvedValueOnce(
+    prediction(sample("conditionOver65", { min: 41 })),
+  );
+  const result = await (
+    await ask({
+      question: "Find patients over 40 w diabetes and migraines please",
+    })
+  ).json();
+  expect(result).toMatchObject({
+    kind: "draft",
+    omitted: ["migraines"],
+    query: {
+      population: { all: [{ min: 41 }] },
+      criteria: { all: [{ set: "diabetes.v1" }] },
+    },
+  });
+});
+it.each([
+  "pts >40 w/o diabetes",
+  "pts over 40 w/o diabetes and no A1c",
+  "patients over 40 with A1c above 7",
+  "patients under 40 w/ an A1c test",
+  "pts over 40 with diabetes or COPD",
+  "pts over 40 w/o an A1c above 8",
+])("does not reverse or reinterpret %s", async (question) => {
+  fetchMock.mockResolvedValueOnce(prediction(sample("unsupported")));
+  expect((await (await ask({ question })).json()).kind).not.toBe("draft");
+});
+it("runs a broader diabetes search with a specific omitted subtype warning", async () => {
+  fetchMock.mockResolvedValueOnce(prediction(sample("unsupported")));
+  const result = await (
+    await ask({ question: "patients over 40 with type 2 diabetes" })
+  ).json();
+  expect(result).toMatchObject({
+    kind: "draft",
+    omitted: ["type 2"],
+    query: {
+      population: { all: [{ min: 41 }] },
+      criteria: { all: [{ set: "diabetes.v1" }] },
+    },
+  });
+});
+it("can recover a missing test even when Gemma only sees the diabetes filter", async () => {
+  fetchMock.mockResolvedValueOnce(
+    prediction(sample("conditionOver65", { min: 41 })),
+  );
+  const result = await (
+    await ask({ question: "diabetics over 40 with no A1c on file" })
+  ).json();
+  expect(result).toMatchObject({
+    kind: "draft",
+    review: "adjusted",
+    query: {
+      population: { all: [{ min: 41 }, { set: "diabetes.v1" }] },
+      criteria: { all: [{ set: "hba1c.v1", expect: "noRecord" }] },
+    },
+  });
+});
+
+it.each([
+  "patients over 40 free of diabetes",
+  "patients over 40 with diabetes ruled out",
+  "pts >40 with a family history of diabetes",
+  "patients over 40 with suspected diabetes",
+  "patients over 40 with no A1c since last spring",
+])(
+  "does not remove qualifiers from the primary request in %s",
+  async (question) => {
+    fetchMock.mockResolvedValueOnce(prediction(sample("unsupported")));
+    expect((await (await ask({ question })).json()).kind).not.toBe("draft");
+  },
+);
+
+it.each([
+  ["patients over 40 with no A1c in the last yr", 12],
+  ["pts >40 w/o A1c in the last mo", 1],
+] as const)("keeps the abbreviated window in %s", async (question, months) => {
+  fetchMock.mockResolvedValueOnce(prediction(sample("unsupported")));
+  const result = await (await ask({ question })).json();
+  expect(result.query.criteria.all[0]).toMatchObject({
+    expect: "noRecord",
+    months,
+  });
+  expect(result.omitted).toBeUndefined();
 });

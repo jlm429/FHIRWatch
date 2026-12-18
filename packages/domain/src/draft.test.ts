@@ -88,7 +88,6 @@ it("derives exact numeric parameters from the question, including combined filte
 it.each([
   ["Who received lot L-27?", "recall"],
   ["Who received Product A in the recall?", "recall"],
-  ["Who under 30 has diabetes and asthma?", "conditionOver65"],
   ["Who over 50 has no diabetes?", "conditionOver65"],
   ["Who over 50 has diabetes or Product A orders?", "conditionOver65"],
   ["Who over 130 has diabetes?", "conditionOver65"],
@@ -139,7 +138,6 @@ it.each([
   ["People who have no record of diabetes and an A1c result", "hba1cGap"],
   ["Patients over 30 with diabetes and completed orders", "conditionOver65"],
   ["People over 40 with diabetes and missing immunization", "hba1cGap"],
-  ["Compare diabetes by gender among ages 30-40", "prevalence"],
   [
     "Show Product A orders during a recall over 3 months and over 4 months",
     "recall",
@@ -294,19 +292,40 @@ it("attaches a clarified period directly to the referenced observation", () => {
     ).kind,
   ).toBe("draft");
 });
-it.each([
-  ["Diabetics with no A1c in their records", "hba1cGap"],
-  ["Product A recall orders", "recall"],
-] as const)(
-  "asks for a period instead of inserting a default for %s",
-  (q, id) => {
-    expect(compile(q, id)).toMatchObject({
-      kind: "clarify",
-      message: expect.stringMatching(/back/),
+it("still asks for a recall period instead of inserting a default", () => {
+  expect(compile("Product A recall orders", "recall")).toMatchObject({
+    kind: "clarify",
+    message: expect.stringMatching(/back/),
+  });
+});
+it("uses available history for an undated HbA1c search", () => {
+  const result = compile("Diabetics with no A1c in their records", "hba1cGap");
+  expect(result.kind).toBe("draft");
+  if (result.kind === "draft")
+    expect(result.query.criteria).toEqual({
+      all: [{ kind: "observation", set: "hba1c.v1", expect: "noRecord" }],
     });
-  },
-);
-
+});
+it("does not silently drop unsupported details", () => {
+  expect(
+    compile("Who under 30 has diabetes and asthma?", "conditionOver65"),
+  ).toMatchObject({
+    kind: "draft",
+    omitted: ["asthma"],
+    query: { population: { all: [{ max: 29 }] } },
+  });
+});
+it("keeps the comparison and the age filter when both are available", () => {
+  expect(
+    compile("Compare diabetes by gender among ages 30-40", "prevalence"),
+  ).toMatchObject({
+    kind: "draft",
+    query: {
+      population: { all: [{ min: 30, max: 40 }] },
+      groupBy: "administrativeGender",
+    },
+  });
+});
 const absences = [
   {
     population: "Patients under 18",

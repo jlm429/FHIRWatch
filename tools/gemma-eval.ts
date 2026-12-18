@@ -323,6 +323,28 @@ export const recoveryPrompts: Prompt[] = [
   ...controls("unsupported", [
     "Show patients under 55 with diabetes or asthma.",
   ]),
+  ...cases("conditionOver65", [
+    ["patients over 40 w diabetes", { min: 41 }],
+    ["pts >40 w/ diabetes", { min: 41 }],
+  ]),
+  // Independent of the diabetes preset and its default 12-month window.
+  ...[
+    "patients over 40 who haven't had an a1c test",
+    "pts over 40 w/o A1c",
+  ].map((question) => ({
+    question,
+    expected: "draft" as const,
+    category: "hba1cGap",
+    query: schema.parse({
+      version: 1,
+      asOf: manifest.demo.asOf,
+      population: { all: [{ kind: "age", min: 41 }] },
+      criteria: {
+        all: [{ kind: "observation", set: "hba1c.v1", expect: "noRecord" }],
+      },
+      groupBy: "ageBand",
+    }),
+  })),
 ].map((prompt, index) => ({ ...prompt, id: "recovery-" + (index + 1) }));
 
 // Validate the entire held-out suite before sending the first request.

@@ -963,3 +963,33 @@ it.each([
     expect(screen.getByText(/AI can make mistakes/i)).toBeDefined();
   },
 );
+
+it("warns that an undated A1c search uses all available history and runs once", async () => {
+  await ask();
+  const query = {
+    ...presets[0]!.query,
+    population: { all: [{ kind: "age", min: 41 }] },
+    criteria: {
+      all: [{ kind: "observation", set: "hba1c.v1", expect: "noRecord" }],
+    },
+  };
+  vi.stubGlobal("fetch", async () =>
+    Response.json({
+      kind: "draft",
+      query,
+      provenance: {
+        kind: "gemma",
+        templateId: "hba1cGap",
+        revision: 1,
+        edited: true,
+      },
+    }),
+  );
+  fireEvent.click(button("Search with Gemma"));
+  await screen.findByText("Search complete.");
+  expect(
+    screen.getByText(/all available history/i).closest('[role="alert"]'),
+  ).toBeTruthy();
+  expect(runQuery).toHaveBeenCalledTimes(1);
+  expect(runQuery.mock.calls[0]![0]).toEqual(query);
+});

@@ -53,7 +53,7 @@ See the [changelog](CHANGELOG.md) for changes by milestone.
 | [M3 · First population query](docs/m3-verification.md) | Patient roster, HbA1c record gaps and supporting evidence | Complete |
 | [M4 · Interactive exploration](docs/m4-verification.md) | Visual query builder, population charts and simulated recalls and outbreaks | Complete |
 | [M5 · Guided exploration](docs/m5-verification.md) | 250 patients, saved searches and optional local Gemma with automatic results | Complete |
-| M6 · Production readiness | Evaluate whether a limited pilot is justified | Deferred |
+| [M6 · Production readiness](docs/m6-production-readiness.md) | Evaluate whether a limited pilot is justified | Deferred |
 
 ## What’s next
 

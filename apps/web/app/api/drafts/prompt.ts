@@ -15,7 +15,7 @@ export function instructions(
     ["conditionOver65", "diabetes: active diabetes with age bounds"],
     [
       "hba1cGap",
-      "missingHbA1c: diabetes without an A1c result in a stated period",
+      "missingHbA1c: no A1c result on file. Diabetes, age and time period are optional",
     ],
     [
       "prevalence",
@@ -48,6 +48,8 @@ In the past five months, group patients with Product A orders by age band
 {"search":"productAOrders","ageMin":null,"ageMax":null,"lookbackMonths":5,"groupBy":"ageBand"}
 Who picked up Product A at the pharmacy?
 {"search":"unsupported","ageMin":null,"ageMax":null,"lookbackMonths":null,"groupBy":null}
+People over 53 without an A1c test
+{"search":"missingHbA1c","ageMin":54,"ageMax":null,"lookbackMonths":null,"groupBy":null}
 Diabetics aged 42 through 58 with no HbA1c in six months
 {"search":"missingHbA1c","ageMin":42,"ageMax":58,"lookbackMonths":6,"groupBy":null}
 Diabetes patients over 60

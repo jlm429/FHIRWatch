@@ -1,6 +1,6 @@
 import { searchScope } from "./scope";
 import { format, instructions } from "./prompt";
-import { compileDraft } from "@fhirwatch/domain";
+import { compileDraft, expandShorthand } from "@fhirwatch/domain";
 import { z } from "zod";
 import { profile } from "../../../../../tools/fixtures/profile";
 import { localRequest } from "../source";
@@ -51,9 +51,13 @@ export async function POST(request: Request) {
       request.signal,
       AbortSignal.timeout(30000),
     ]);
-    const { question, answer, previousAnswer, omitted } = searchScope(
-      parsed.data,
-    );
+    const { question, answer, previousAnswer, omitted } = searchScope({
+      question: expandShorthand(parsed.data.question),
+      answer: parsed.data.answer && expandShorthand(parsed.data.answer),
+      previousAnswer:
+        parsed.data.previousAnswer &&
+        expandShorthand(parsed.data.previousAnswer),
+    });
     const content = [question, previousAnswer, answer]
       .filter(Boolean)
       .join("\nFollow-up answer: ");
@@ -105,7 +109,7 @@ export async function POST(request: Request) {
     );
     return Response.json(
       result.kind === "draft" && omitted.length
-        ? { ...result, omitted }
+        ? { ...result, omitted: [...omitted, ...(result.omitted ?? [])] }
         : result,
       { headers },
     );

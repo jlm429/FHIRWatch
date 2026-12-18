@@ -2,6 +2,11 @@
 
 This project records changes by milestone. Dates refer to local prototype verification.
 
+## M5 follow-up · Search shorthand and HbA1c history · 2026-12-18
+
+- Ask Gemma understands shorthand such as “pts >40 w/ diabetes”. It flags separate extra criteria under **Not applied** and preserves qualifiers that change the meaning of the search.
+- Missing HbA1c searches apply diabetes and time filters only when requested, including periods abbreviated as `mo` or `yr`. Without a time window the dashboard highlights the full available date range.
+
 ## M5 follow-up · Gemma and continuous integration · 2026-12-18
 
 - Ask Gemma recognizes more age ranges, time windows and grouped searches. When Gemma declines a request that FHIRWatch can still validate, the dashboard runs the search and explains how it interpreted the question.

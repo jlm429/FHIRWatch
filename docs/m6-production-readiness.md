@@ -1,6 +1,6 @@
 # M6 · From local prototype to production readiness
 
-**Deferred.** FHIRWatch stops at [M5](m5-verification.md), a local demonstration with synthetic records. M6 would establish whether the system is ready for a limited pilot. A hospital deployment would require a separate decision with the participating organization.
+**Deferred.** FHIRWatch stops at [M5](../README.md#milestones), a local demonstration with synthetic records. M6 would establish whether the system is ready for a limited pilot. A hospital deployment would require a separate decision with the participating organization.
 
 ## What M6 would verify
 
@@ -8,7 +8,7 @@ The starting point is [GitHub Actions CI](../.github/workflows/ci.yml) and a sin
 
 | Work | Evidence needed to proceed | Effort |
 | --- | --- | --- |
-| 1. Reproducibility and testability | Extend CI with isolated Compose and Playwright tests. Run all six scenarios on 12 and 250 patients, check the 100-person Synthea roster and repeat offline on Apple Silicon after setup. Require exact agreement with the expected patient sets and counts. | 2–3 days |
+| 1. Reproducibility and testability | Extend CI with isolated Compose and Playwright tests. Run all six scenarios on 12 and 250 patients, check the 100-person Synthea roster and repeat offline after setup on each supported platform. Require exact agreement with the expected patient sets and counts. | 2–3 days |
 | 2. Reliability and auditability | Exercise missing pages, duplicate records, stalled responses, cancellation and failed imports. Show that incomplete retrieval never publishes a false care gap. Verify retries, restart, recovery and an evidence trail for each outcome. | 1–2 days |
 | 3. Performance and scalability | Use local k6 tests for baseline, spikes, sustained load and recovery. Report successful searches, busy responses (HTTP 429), timeouts, p50/p95 latency and peak memory separately. Measure how quickly normal service resumes. | 1–2 days |
 | 4. Security and privacy | Add dependency and code scanning, test input limits and service isolation, and verify logs exclude sensitive data. Exercise the independent security review and require passing checks on protected branches. | 1–2 days |
@@ -21,8 +21,8 @@ The starting point is [GitHub Actions CI](../.github/workflows/ci.yml) and a sin
 
 | Resource | Planning estimate |
 | --- | --- |
-| Compute | Existing Apple Silicon Mac with 24 GiB RAM. Keep the Docker VM at 4 CPUs and 8 GiB. Allow 2–4 GiB more for browser and test tools. Run load and Gemma tests separately. |
-| Storage | [M5 measured](m5-verification.md#local-footprint-and-reproduction) about 17 GB including the VM. Allow 20–25 GB total, temporarily up to 30 GB for isolated builds, volumes and reports. |
+| Compute | Run load tests and local AI evaluations separately. Measure peak CPU and memory use for the application, browser and test tools before sizing a shared runner. |
+| Storage | Budget roughly 20–30 GB for container images, isolated test volumes, optional model weights and build artifacts. Actual usage depends on caching and report retention. |
 | Services | Reuse local Docker, synthetic fixtures and optional Gemma weights. No paid model or cloud service is required for local testing. |
 
 Start with 20 warm runs per scenario. The provisional [performance target](kickoff/architecture.md) is p95 at or below five seconds for the 100-person roster. Report failures separately. Fast rejections do not count as successful throughput. Local spikes test overload handling. Distributed denial-of-service protection needs separate assessment at the deployment boundary.

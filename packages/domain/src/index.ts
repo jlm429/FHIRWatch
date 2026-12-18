@@ -55,4 +55,4 @@ export {
   type Group,
 } from "./query";
 export { evaluate, evaluationSchema, type Evaluation } from "./evaluate";
-export { compileDraft, draftIntent, presetIds } from "./draft";
+export { compileDraft, draftIntent, expandShorthand, presetIds } from "./draft";

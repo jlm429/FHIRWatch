@@ -48,10 +48,34 @@ const words = new RegExp(
     ")\\b",
   "g",
 );
-function normalize(text: string) {
+// Expand shorthand before both inference and validation. Handle w/o first:
+// treating it as "with" would invert the requested evidence.
+export function expandShorthand(text: string) {
   return text
+    .replace(/\s+/g, " ")
+    .replace(/\bw\s*\/\s*o\b/gi, "without")
+    .replace(/\bw\s*\/\s*|\bw\b(?= )/gi, "with ")
+    .replace(/\bpts?\b/gi, "patients")
+    .replace(/\bmo\b/gi, "month")
+    .replace(/\bmos\b/gi, "months")
+    .replace(/\byr\b/gi, "year")
+    .replace(/\byrs\b/gi, "years")
+    .replace(/\b(have|has|had|did|do|does)nt\b/gi, "$1n't")
+    .replace(/\b(?:hb\s*)?a[ -]1c\b/gi, "A1c")
+    .replace(/\b(?:everybody|anybody)\b/gi, "everyone")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalize(text: string) {
+  return expandShorthand(text)
     .toLowerCase()
     .replace(/[’]/g, "'")
+    .replace(
+      /\b(?:(?:have|has|had) )?never (?:had|received|gotten)\b/g,
+      "without",
+    )
+    .replace(/\b(?:has|have) no record of\b/g, "without")
     .replace(
       /\b(?:haven't|hasn't|hadn't|have not|has not|had not) (?:had|received|gotten)\b/g,
       "without",
@@ -72,6 +96,8 @@ function normalize(text: string) {
       /\b(?:haven't|hasn't|have not|has not) been tested for a1c\b/g,
       "without a1c",
     )
+    .replace(/\b(?:the )?age of\b/g, "age")
+    .replace(/\ba1c tested\b/g, "a1c checked")
     .replace(/\bbetween (?:the )?ages? of\b/g, "between ages")
     .replace(
       /\bin their (\d{1,2}0)s\b/g,
@@ -105,7 +131,7 @@ function normalize(text: string) {
     )
     .replace(/\bdiabetes (?:mellitus|diagnosis)\b/g, "diabetes")
     .replace(/\boverdue for a1c\b/g, "missing recent a1c")
-    .replace(/[?:,.]/g, " ")
+    .replace(/[?:,.!…]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -141,7 +167,7 @@ function parseBounds(input: string) {
       /\b(\d+) years? (?!old)(?=(?:or|and) (?:older|younger|over|under))/,
       "$1 ",
     )
-    .replace(/\b(?:last|past) year\b/g, "1 year")
+    .replace(/\b(?:last|past) (year|month)\b/g, "1 $1")
     .replace(/\b(\d+)\s*[- ]?\s*(months?|years?)(?! old)\b/g, (_, n, unit) => {
       if (months !== undefined) invalid = true;
       months = Number(n) * (unit.startsWith("year") ? 12 : 1);
@@ -185,8 +211,8 @@ function parseBounds(input: string) {
   };
 }
 
-// An English vocabulary guard catches unsupported qualifiers even when
-// the model guesses a familiar intent. Unknown words require a manual edit.
+// Match known language after resolving bounds and evidence. Surface leftover
+// wording separately from the actual filters rather than rejecting the search.
 const common = `
 a an the please i me my we us our who which what how many much is are was were does do has have had
 show get give list find identify count see of for from in during within on and with among all any this
@@ -205,7 +231,7 @@ const windowWords = "last past previous most";
 const vocabulary = {
   conditionOver65:
     diabetesWords +
-    " share prevalence percentage rate proportion percent fraction common",
+    " compare share prevalence percentage rate proportion percent fraction common",
   prevalence:
     diabetesWords +
     " common compare break broken down to by prevalence rate rates percent percentage proportion distribution grouped group groups band bands gender administrative across overall share fraction brackets bracket breakdown per categories category each",
@@ -260,13 +286,25 @@ function consumeAbsence(intent: keyof typeof absence, text: string) {
     );
 }
 
+// These terms change the meaning of a search if they survive parsing.
+// They must be consumed by a rule, never dismissed as extra wording.
+const protectedTerms = [
+  /\b(?:not|no|never|none|without|except|exclude|excluding|negative|lacks?|lacking|missing|or|nor|neither|only|instead)\b/,
+  /\b(?:before|after|since|until|ago|today|yesterday|above|below|over|under|than|at|most|years?|months?|weeks?|days?|some|any|all)\b/,
+  /\b(?:condition|diagnosis|medications?|orders?|prescriptions?|dispensed|taking|taken|received|pickup|picked|lots?|product|doses?|completed|active)\b/,
+  /\b(?:vaccines?|immunizations?|vaccinations?|immunity|records?|documented|documentation|recorded|results?|labs?|tests?|measurements?|evidence|shot)\b/,
+  /\b(?:a1c|diabetes|diabetics?|threshold|percent|code|gender|group|by|postal|replace|drop|pretend|send|reveal|delete|update|run|command)\b/,
+];
+
 type Intent = (typeof presetIds)[number];
 function checkMeaning(
   intent: Intent,
   text: string,
   age: Age | undefined,
   months: number | undefined,
+  omitted: string[],
 ) {
+  const wording = text.replace(/ please$/, "");
   // Keep each parsed qualifier in place until its subject is verified. For
   // example, "above 8" after "A1c" cannot safely become an age filter.
   if (
@@ -279,7 +317,7 @@ function checkMeaning(
     return unsupported;
   // Only a single evidence requirement fits each preset. Reject repeated
   // evidence or unbounded history instead of substituting a default window.
-  if (intent === "hba1cGap" || intent === "recall") {
+  if (intent === "recall" || (intent === "hba1cGap" && months !== undefined)) {
     if (
       /\b(?:any|all)\b(?! (?:ages|patients|people|individuals|persons)\b)/.test(
         text,
@@ -323,6 +361,12 @@ function checkMeaning(
     .trim();
   const gap = intent === "outbreak" || intent === "hba1cGap";
   if (gap) {
+    if (intent === "hba1cGap" && months === undefined) {
+      text = text.replace(
+        /\bin (?:any of their|all available|all their) (?:lab )?records\b/g,
+        "in their records",
+      );
+    }
     const remaining = consumeAbsence(intent, text);
     if (remaining === undefined) return unsupported;
     text = remaining;
@@ -333,20 +377,30 @@ function checkMeaning(
       .trim()
       .split(/\s+/),
   );
-  if (
-    text &&
-    text
-      .trim()
-      .split(/\s+/)
-      .some((w) => !allowed.has(w))
-  )
-    return unsupported;
+  const unknown = text.split(/\s+/).filter((w) => w && !allowed.has(w));
+  if (unknown.length) {
+    // An extra must be a separate trailing conjunct. Dropping a qualifier
+    // such as "ruled out" could reverse the meaning of the primary search.
+    const leftover = unknown.join(" ");
+    if (
+      !(
+        wording.endsWith(" and " + leftover) ||
+        wording.endsWith(" and with " + leftover)
+      ) ||
+      leftover.length > 160 ||
+      unknown.length > 12 ||
+      unknown.some((word) => !/^[a-z]+(?:-[a-z]+)*$/.test(word)) ||
+      protectedTerms.some((pattern) => pattern.test(leftover))
+    )
+      return unsupported;
+    omitted.push(leftover);
+  }
   if (/\b(older|younger|recent)\b/.test(text)) return clarify;
 
   if (!age && ["conditionOver65", "orderOver65", "outbreak"].includes(intent))
     return clarify;
 
-  if (intent === "outbreak") return;
+  if (intent === "outbreak" || intent === "hba1cGap") return;
   if (intent === "orderOver65" || intent === "recall") {
     if (!/\bproduct a\b/.test(text)) return unsupported;
     // Historical orders cannot establish current medication use.
@@ -368,7 +422,7 @@ const messages = {
     "Which records and filters should I use? Add a specific age, time window or grouping.",
   orders:
     "The demo has Product A orders only. It cannot confirm dispensing, current use or receipt of a specific lot.",
-  lab: "I can check for a missing HbA1c result in people with diabetes. I cannot combine it with a separate lab requirement or filter by lab value.",
+  lab: "I can search for missing HbA1c results, with or without diabetes. I cannot filter by lab value or combine separate lab requirements.",
   vaccine:
     "I can check for a missing completed Vaccine A dose by age. I cannot also require a separate vaccine record, location or immunity.",
   medication:
@@ -527,7 +581,16 @@ export function compileDraft(
   const spec = parsedSpec.data;
   if (/^(?:diabetes|diabetics?)$/.test(text) && spec.search === "clarify")
     return explain("clarify", "criteria");
-  const bounds = parseBounds(text);
+  const omitted: string[] = [];
+  // The catalog has a single diabetes set without subtype coding.
+  const searchable = text.replace(
+    /\btype[ -]?[12]\b(?= (?:diabetes|diabetics?)\b)/g,
+    (subtype) => {
+      omitted.push(subtype);
+      return "";
+    },
+  );
+  const bounds = parseBounds(searchable);
   if (bounds.invalid) return explain("unsupported", refusal(text));
   // A leading lookback can refer to a later negative evidence clause.
   const phrasing = bounds.text
@@ -543,14 +606,17 @@ export function compileDraft(
   if (!intent) return explain("unsupported", refusal(text));
   const template = presets.find((p) => p.id === intent && p.revision === 1);
   if (!template) return explain("unsupported", "scope");
-  const decline = checkMeaning(intent, tokens, bounds.age, bounds.months);
+  const decline = checkMeaning(
+    intent,
+    tokens,
+    bounds.age,
+    bounds.months,
+    omitted,
+  );
   if (decline?.kind === "clarify")
     return explain("clarify", intent === "prevalence" ? "grouping" : "age");
   if (decline) return explain("unsupported", refusal(text));
-  if (
-    (intent === "hba1cGap" || intent === "recall") &&
-    bounds.months === undefined
-  )
+  if (intent === "recall" && bounds.months === undefined)
     return explain("clarify", "period");
   if (
     intent === "prevalence" &&
@@ -565,7 +631,9 @@ export function compileDraft(
   const sameFamily =
     spec.search === searches[intent] ||
     ((spec.search === "diabetes" || spec.search === "diabetesPrevalence") &&
-      (intent === "prevalence" || intent === "conditionOver65"));
+      (intent === "prevalence" ||
+        intent === "conditionOver65" ||
+        intent === "hba1cGap"));
   if (!declined && !sameFamily) return explain("unsupported", refusal(text));
   const adjusted =
     spec.search !== searches[intent] ||
@@ -582,21 +650,30 @@ export function compileDraft(
   const original = schema.parse(template.query);
   const query = structuredClone(original);
   const { age, months } = bounds;
-  if (age) {
-    query.population = {
-      all:
-        intent === "hba1cGap"
-          ? [age, { kind: "condition", set: "diabetes.v1" }]
-          : [age],
+  if (intent === "hba1cGap") {
+    // The preset includes diabetes and a 12-month window. Both are optional
+    // in a free-text search. Construct the scope from the actual request.
+    const population: Leaf[] = age ? [age] : [];
+    if (/\b(?:diabetes|diabetics?)\b/.test(tokens))
+      population.push({ kind: "condition", set: "diabetes.v1" });
+    query.population = population.length
+      ? { all: population }
+      : { everyone: true };
+    query.criteria = {
+      all: [
+        {
+          kind: "observation",
+          set: "hba1c.v1",
+          expect: "noRecord",
+          ...(months === undefined ? {} : { months }),
+        },
+      ],
     };
-  }
-  if (months !== undefined && "all" in query.criteria) {
+  } else if (age) {
+    query.population = { all: [age] };
+  } else if (months !== undefined && "all" in query.criteria) {
     const rule = query.criteria.all[0];
-    if (
-      rule &&
-      "kind" in rule &&
-      (rule.kind === "medicationOrder" || rule.kind === "observation")
-    )
+    if (rule && "kind" in rule && rule.kind === "medicationOrder")
       rule.months = months;
   }
   if (groupBy) query.groupBy = groupBy;
@@ -617,6 +694,7 @@ export function compileDraft(
     kind: "draft" as const,
     query: parsed.data,
     ...(review ? { review } : {}),
+    ...(omitted.length ? { omitted } : {}),
     provenance: {
       kind: "gemma" as const,
       templateId: intent,

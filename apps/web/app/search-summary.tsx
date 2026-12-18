@@ -40,6 +40,16 @@ export function SearchSummary({
   running: boolean;
 }) {
   const { question, answers, omitted, review } = interpretation;
+  const allHistory =
+    "all" in query.criteria &&
+    query.criteria.all.some(
+      (rule) =>
+        "kind" in rule &&
+        rule.kind === "observation" &&
+        rule.expect === "noRecord" &&
+        rule.months === undefined,
+    );
+  const caution = review || omitted.length || allHistory;
   const grouping =
     query.groupBy === "none"
       ? "Whole population"
@@ -80,9 +90,16 @@ export function SearchSummary({
         </p>
       </div>
       <div
-        className={review || omitted.length ? "verify caution" : "verify"}
-        role={review || omitted.length ? "alert" : undefined}
+        className={caution ? "verify caution" : "verify"}
+        role={caution ? "alert" : undefined}
       >
+        {allHistory && (
+          <p>
+            <strong>All available history</strong> · We checked the full date
+            range shown above. A missing result doesn’t tell us whether a test
+            was performed.
+          </p>
+        )}
         {review && (
           <p>
             <strong className="review-title">Check the filters</strong>

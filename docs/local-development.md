@@ -115,6 +115,8 @@ docker compose -f compose.yaml -f compose.gemma.yaml up --build --wait
 **Ask Gemma** opens first. Try the example and select **Search with Gemma**. This authorizes a read-only search that runs automatically after validation. Check the full question, filter summary and dates for diabetes, ages 50 through 70 and nine months without a recorded HbA1c result. Expand **Query JSON** to verify the exact filters. The patient list initially shows matches.
 
 - Use **Edit question** to try “Older people with diabetes”. Answer “65 and older” and select **Continue search**.
+- “Patients over 40 w diabetes” and “pts >40 w/ diabetes” both search ages 41 and up with active, confirmed diabetes. `w/o` means without.
+- “Patients over 40 who haven't had an A1c test” checks everyone aged 41 and up for a missing HbA1c result across all available history. Add “in six months” to narrow the window or “with diabetes” to narrow the population. A missing result cannot establish whether a test was performed.
 - Try “Diabetic patients with lab results but no HbA1c in nine months” for a partial search. Check that **Not applied** lists “lab results”. The search can include people without any lab results.
 - Try “Find people in their 50s with active diabetes” and verify ages 50 through 59. A blue reminder accompanies a normal search. An amber alert explains a disagreement, a search recovered from a model refusal, or an omission. The colors convey observed differences. They carry no probability estimate. Check the summary in both cases.
 - Use **Edit filters** to adjust the search and run manually. If Gemma declines a question, try a saved search or the builder.
@@ -129,7 +131,7 @@ Use the demo profile with Gemma enabled and install the development dependencies
 | --- | ---: | --- |
 | `node tools/gemma-eval.ts --evidence` | 11 | Combined age and HbA1c example, vaccine and lab wording, partial queries and omission warnings, two-step clarification |
 | `node tools/gemma-eval.ts` | 60 | Six guided question families and ambiguity, unsupported and adversarial controls |
-| `node tools/gemma-eval.ts --recovery` | 8 | Everyday age wording, grouped orders, missing results, a follow-up and two controls |
+| `node tools/gemma-eval.ts --recovery` | 12 | Age wording, grouped orders, missing results, a follow-up, two controls, shorthand and full-history searches |
 | `node tools/gemma-eval.ts --blind` | 24 | Independently authored paraphrases and controls, held out for the initial score |
 
 The [evaluator](../tools/gemma-eval.ts) contains synthetic questions and hand-defined expectations. The [independent set](../tools/gemma-blind.json) has its own file. All four sets now serve as regression tests. Use fresh, unseen questions to measure generalization and keep evaluation cases out of training data.
