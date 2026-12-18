@@ -242,3 +242,15 @@ it("requires an explicit omission as well as an exact supported query for partia
   );
   expect(score(p, { ...response, omitted: ["lab results"] }).exact).toBe(false);
 });
+
+it("distinguishes corrected and recovered searches without exposing provider text", () => {
+  for (const review of ["adjusted", "fallback"]) {
+    expect(score(first, { ...reply, review })).toMatchObject({
+      exact: true,
+      review,
+    });
+  }
+  const invalid = score(first, { ...reply, review: "untrusted response" });
+  expect(invalid).toMatchObject({ exact: false, differences: ["review"] });
+  expect(JSON.stringify(invalid)).not.toContain("untrusted response");
+});

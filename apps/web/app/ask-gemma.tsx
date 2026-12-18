@@ -12,6 +12,7 @@ export type Interpretation = {
   question: string;
   answers: string[];
   omitted: string[];
+  review: "fallback" | "adjusted" | undefined;
 };
 
 export function AskGemma({
@@ -131,6 +132,10 @@ export function AskGemma({
           question: question.trim(),
           answers: [previousAnswer, answer.trim()].filter(Boolean),
           omitted,
+          review: z
+            .enum(["fallback", "adjusted"])
+            .optional()
+            .parse(result.review),
         },
       );
     } catch {

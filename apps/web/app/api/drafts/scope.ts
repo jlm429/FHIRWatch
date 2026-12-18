@@ -1,6 +1,6 @@
 // Split only recognizable, additive requirements. Never guess about a number,
-// negation, OR, or the target of a time window. The full remaining request
-// still has to pass the compiler with the exact model-supplied parameters.
+// negation, OR, or the target of a time window. The compiler derives filters
+// from the remaining request and flags disagreements with the model.
 const extra =
   /\b(?:(?:and|but) )?(?:with |having |who (?:have|has) |whose records show |and )((?:an? )?(?:recorded |completed )?(?:(?:immunization|vaccination|vaccine|lab|laboratory|test) (?:records?|results?)|vaccines?|vaccinations?|immunizations?|doses?|labs?|measurements?|asthma|hypertension|high blood pressure)(?: on file| on record)?)(?= *(?:[?.]?$|(?:and|but) (?:no|without|missing|with|who|have|has|diabetes|diabetic)\b))/gi;
 

@@ -944,3 +944,22 @@ it("reopens a saved builder query after reload without automatically executing i
     window.localStorage.clear();
   }
 });
+
+it.each([
+  ["fallback", /couldn.t interpret/i],
+  ["adjusted", /disagreed/i],
+] as const)(
+  "warns about a %s interpretation while running automatically",
+  async (review, message) => {
+    await ask();
+    vi.stubGlobal("fetch", async () =>
+      Response.json({ ...(await responseDraft().json()), review }),
+    );
+    fireEvent.click(button("Search with Gemma"));
+    await screen.findByText("Search complete.");
+    const warning = screen.getByText(message).closest('[role="alert"]');
+    expect(warning?.textContent).toMatch(/check the filters/i);
+    expect(runQuery).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/AI can make mistakes/i)).toBeDefined();
+  },
+);

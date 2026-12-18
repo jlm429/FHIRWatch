@@ -33,7 +33,7 @@ A fictional regional alert prompts a review of Vaccine A records. The exercise s
 
 **Search with Gemma** authorizes one read-only search. For example, ask for people aged 50 through 70 with diabetes and no recorded HbA1c result in nine months. If age, period or grouping is ambiguous, ask for clarification and wait for **Continue search**. Keep earlier answers visible.
 
-Once the query passes validation, run it automatically. Show the full question, applied filters and dates, expandable query JSON and the results summary. Initially show matching patients. If the app can separate an unsupported extra requirement, show it under **Not applied**. Otherwise decline unsupported requests. Never substitute orders for receipt of lot L-27.
+Once the query passes validation, run it automatically. Show the full question, applied filters and dates, expandable query JSON and the results summary. Initially show matching patients. A blue reminder asks the user to check the interpretation. Use an amber text alert for a recovered refusal, adjusted filters or omitted criteria. If the app can separate an unsupported extra requirement, show it under **Not applied**. Otherwise decline unsupported requests. Never substitute orders for receipt of lot L-27.
 
 Use **Edit question** to revise the wording or **Edit filters** to adjust the query manually. Keep the manual draft available on timeout or cancellation.
 

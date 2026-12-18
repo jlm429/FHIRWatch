@@ -96,7 +96,6 @@ it.each([
   ["Age 18-9 with diabetes", "conditionOver65"],
   ["Product A orders over 50 for the last 6 months", "orderOver65"],
   ["Product A orders from the last 32 months", "recall"],
-  ["Show diabetes by age for people over 40", "prevalence"],
   ["Patients without a recorded Vaccine B dose aged 0 to 10", "outbreak"],
   ["Under 12 with recorded Vaccine A doses", "outbreak"],
   ["Diabetic patients with a recorded A1c in 5 months", "hba1cGap"],
@@ -430,3 +429,37 @@ it.each(absences)(
     }
   },
 );
+
+it("keeps an explicit age filter and breakdown when Gemma only suggests prevalence", () => {
+  expect(
+    compile("Show diabetes by age for people over 40", "prevalence"),
+  ).toMatchObject({
+    kind: "draft",
+    review: "adjusted",
+    query: {
+      population: { all: [{ kind: "age", min: 41 }] },
+      criteria: { all: [{ kind: "condition", set: "diabetes.v1" }] },
+      groupBy: "ageBand",
+    },
+  });
+});
+
+it("recovers an exact age without treating it as a lower bound", () => {
+  expect(
+    compile("Find patients aged 47 with diabetes", "unsupported"),
+  ).toMatchObject({
+    kind: "draft",
+    review: "fallback",
+    query: { population: { all: [{ kind: "age", min: 47, max: 47 }] } },
+  });
+});
+it("does not lose a requested breakdown without a leading by", () => {
+  expect(
+    compile("Compare age bands for diabetes prevalence", "prevalence", {
+      groupBy: "ageBand",
+    }),
+  ).toMatchObject({
+    kind: "draft",
+    query: { groupBy: "ageBand" },
+  });
+});

@@ -1,7 +1,8 @@
 import { sample } from "./gemma-sample";
 import { it, expect } from "vitest";
 import { compileDraft } from "../packages/domain/src/draft";
-import { prompts, score } from "./gemma-eval";
+import blind from "./gemma-blind.json";
+import { parseBlind, prompts, recoveryPrompts, score } from "./gemma-eval";
 import catalog from "./fixtures/catalog.json";
 import manifest from "./fixtures/manifest.json";
 
@@ -26,5 +27,30 @@ it.each(prompts.filter((p) => p.expected === "draft"))(
       catalog.presets,
     );
     expect(score(p, compiled).exact).toBe(true);
+  },
+);
+
+// Previously held out, now a regression set. Include a pessimistic provider
+// response to distinguish a recoverable refusal from a missing constraint.
+it.each([...parseBlind(JSON.stringify(blind)), ...recoveryPrompts])(
+  "checks source wording independently of model refusals for $id",
+  (p) => {
+    const result = compileDraft(
+      p.question,
+      sample("unsupported"),
+      manifest.demo,
+      catalog.presets,
+      p.answer,
+    );
+    // The frozen evaluator inherited a gender breakdown from the preset
+    // for a single whole-roster percentage. Keep reporting this difference.
+    if (p.id === "blind-prevalence-2") {
+      expect(score(p, result)).toMatchObject({ differences: ["groupBy"] });
+      expect(result).toMatchObject({ query: { groupBy: "none" } });
+    } else {
+      expect(score(p, result).exact, p.question).toBe(true);
+    }
+    if (p.expected === "draft")
+      expect(result).toHaveProperty("review", "fallback");
   },
 );

@@ -67,7 +67,13 @@ export async function POST(request: Request) {
         model: "gemma3:4b-it-q4_K_M",
         stream: false,
         format,
-        options: { temperature: 0, num_ctx: 2048, num_predict: 128 },
+        // Bound prompt processing memory inside the 4 GiB Ollama service.
+        options: {
+          temperature: 0,
+          num_ctx: 2048,
+          num_batch: 128,
+          num_predict: 128,
+        },
         messages: [
           {
             role: "system",

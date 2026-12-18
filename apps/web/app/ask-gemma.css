@@ -100,13 +100,28 @@
   font-size: 0.85rem;
   color: #445f70;
 }
-.interpretation .omitted {
-  color: #754207;
-  background: #fff5dc;
-  border-left: 4px solid #cb811a;
+.interpretation .verify {
+  background: #eef5fb;
+  border-left: 4px solid #497696;
   padding: 10px 14px;
   border-radius: 6px;
   margin-bottom: 10px;
+  line-height: 1.5;
+}
+.interpretation .verify p {
+  margin: 0;
+}
+.interpretation .verify p + p {
+  margin-top: 6px;
+}
+.interpretation .review-title {
+  display: block;
+  margin-bottom: 4px;
+}
+.interpretation .verify.caution {
+  color: #754207;
+  background: #fff5dc;
+  border-left-color: #b8700d;
 }
 .query-tools {
   display: flex;

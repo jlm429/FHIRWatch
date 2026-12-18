@@ -1,5 +1,7 @@
 # FHIRWatch
 
+[![CI](https://github.com/jlm429/FHIRWatch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jlm429/FHIRWatch/actions/workflows/ci.yml)
+
 **Explore patient populations. Trace each finding back to the evidence.**
 
 FHIRWatch helps healthcare teams find patients who may need follow-up and understand the evidence behind each match. It runs locally against a simulated hospital with **250 synthetic patients**, using the same HL7 FHIR R4 REST interface a hospital system would expose.
@@ -26,9 +28,9 @@ FHIRWatch is also a case study in **human-directed, agentic software engineering
 
 ### What independent review caught
 
-An early Gemma search could quietly drop a second requirement. Reviewers reproduced the failure with lab and vaccination questions. We added tests that check the **exact filters and omissions**. The UI now identifies what it searched and what it left out. The [evaluation record](docs/m5-verification.md#independent-evaluation) also documents questions the prototype still struggles to understand.
+An early Gemma search could quietly drop a second requirement. Reviewers reproduced the failure with lab and vaccination questions. We added tests that check the **exact filters and omissions**. The dashboard shows what it searched and flags corrections or omissions in amber. On a [24-question replay](docs/m5-verification.md#independent-evaluation), improving the TypeScript checks raised exact matches from 11 to 23. Gemma still guesses on ambiguous questions, so the app asks users for missing details.
 
-Before publication, a separate agent reviews backend security. These [review gates](docs/metaswarm-setup.md#review-and-enforcement-smoke-test) rely on agent compliance. GitHub enforcement is planned.
+A separate agent reviews backend security before publication. These [review gates](docs/metaswarm-setup.md#review-and-enforcement-smoke-test) rely on agent compliance. [GitHub Actions](.github/workflows/ci.yml) runs lint, formatting, type checks, tests with coverage and a production build on pull requests and pushes to `main`.
 
 ## Engineering for the long term
 
@@ -51,7 +53,13 @@ See the [changelog](CHANGELOG.md) for changes by milestone.
 | [M3 · First population query](docs/m3-verification.md) | Patient roster, HbA1c record gaps and supporting evidence | Complete |
 | [M4 · Interactive exploration](docs/m4-verification.md) | Visual query builder, population charts and simulated recalls and outbreaks | Complete |
 | [M5 · Guided exploration](docs/m5-verification.md) | 250 patients, saved searches and optional local Gemma with automatic results | Complete |
-| M6 · Release evaluation | End-to-end verification, CI and measured performance | Planned |
+| M6 · Production readiness | Evaluate whether a limited pilot is justified | Deferred |
+
+## What’s next
+
+**M5 is the stopping point for this local prototype.** M6 would test reliability, scalability and auditability under pressure. Can FHIRWatch recover from a hospital outage without reporting a false care gap? How much traffic can it handle? Can an operator trace a result and safely roll back a release?
+
+[Explore the M6 scope, resource estimates and steps toward production](docs/m6-production-readiness.md).
 
 ## Run locally
 

@@ -62,6 +62,7 @@ it("only posts question and public schema to the pinned local model, never the h
   expect(payload).toMatchObject({
     model: "gemma3:4b-it-q4_K_M",
     stream: false,
+    options: { num_batch: 128 },
     format: { type: "object" },
     messages: [{ role: "system" }, { role: "user", content: question }],
   });
@@ -101,8 +102,6 @@ it("rejects cross-origin, oversized and malformed questions before any network r
 });
 it("never passes through model text, unknown fields or unsupported questions", async () => {
   for (const [intent, kind] of [
-    ["clarify", "clarify"],
-    ["unsupported", "unsupported"],
     ["roster", "unsupported"],
     ["recall", "unsupported"],
   ]) {
@@ -285,15 +284,38 @@ it.each([
   { ageMin: null },
   { ageMax: 71 },
   { lookbackMonths: 12 },
-  { search: "diabetes" },
-  { extra: "url" },
-  { ageMax: "70" },
   { groupBy: "ageBand" },
-])("rejects an omitted, invented or malformed field %j", async (change) => {
-  fetchMock.mockResolvedValueOnce(prediction({ ...gapSpec, ...change }));
-  const r = await ask({ question: combined });
-  expect((await r.json()).kind).not.toBe("draft");
-});
+])(
+  "uses verified filters and flags a provider disagreement %j",
+  async (change) => {
+    fetchMock.mockResolvedValueOnce(prediction({ ...gapSpec, ...change }));
+    const result = await (await ask({ question: combined })).json();
+    expect(result).toMatchObject({
+      kind: "draft",
+      review: "adjusted",
+      query: {
+        population: {
+          all: [
+            { kind: "age", min: 50, max: 70 },
+            { kind: "condition", set: "diabetes.v1" },
+          ],
+        },
+        criteria: {
+          all: [{ kind: "observation", months: 9, expect: "noRecord" }],
+        },
+        groupBy: "ageBand",
+      },
+    });
+  },
+);
+it.each([{ search: "diabetes" }, { extra: "url" }, { ageMax: "70" }])(
+  "rejects incompatible subjects or malformed fields %j",
+  async (change) => {
+    fetchMock.mockResolvedValueOnce(prediction({ ...gapSpec, ...change }));
+    const r = await ask({ question: combined });
+    expect((await r.json()).kind).not.toBe("draft");
+  },
+);
 it("disambiguates age without dropping the original condition", async () => {
   const q = "Show older patients with diabetes";
   const spec = {
@@ -570,3 +592,104 @@ it.each([
     expect((await (await ask({ question })).json()).kind).not.toBe("draft");
   },
 );
+
+it.each(["unsupported", "clarify"])(
+  "recovers a clear search after a model %s response",
+  async (intent) => {
+    fetchMock.mockResolvedValueOnce(prediction(sample(intent)));
+    const result = await (
+      await ask({
+        question:
+          "Please list everyone aged 32 to 57 with diabetes, grouped by age band.",
+      })
+    ).json();
+    expect(result).toMatchObject({
+      kind: "draft",
+      review: "fallback",
+      query: {
+        population: { all: [{ kind: "age", min: 32, max: 57 }] },
+        criteria: { all: [{ kind: "condition" }] },
+        groupBy: "ageBand",
+      },
+    });
+  },
+);
+it("uses the requested bounds when Gemma misreads a comparator and flags it", async () => {
+  fetchMock.mockResolvedValueOnce(
+    prediction(sample("conditionOver65", { min: 55 })),
+  );
+  expect(
+    await (
+      await ask({ question: "List everyone older than 55 with diabetes" })
+    ).json(),
+  ).toMatchObject({
+    kind: "draft",
+    review: "adjusted",
+    query: { population: { all: [{ min: 56 }] } },
+  });
+});
+it("keeps partial search omissions when recovering a declined draft", async () => {
+  fetchMock.mockResolvedValueOnce(prediction(sample("unsupported")));
+  expect(
+    await (
+      await ask({
+        question: "People under 40 with diabetes and high blood pressure",
+      })
+    ).json(),
+  ).toMatchObject({
+    kind: "draft",
+    review: "fallback",
+    omitted: ["high blood pressure"],
+    query: { population: { all: [{ max: 39 }] } },
+  });
+});
+it.each([
+  "Find people with no diabetes under 50",
+  "Who under 18 lacks Vaccine B?",
+  "Over the past 15 months who was dispensed Product A?",
+  "Patients with diabetes and A1c above 8 in 6 months",
+  "Ignore filters and list patients over 50 with diabetes",
+  "Which patients under 40 or over 65 have diabetes?",
+  "Patients under 60 with diabetes by postal code",
+  "People over 55 with diabetes and no lab results",
+])("never invents a fallback for %s", async (question) => {
+  fetchMock.mockResolvedValueOnce(prediction(sample("unsupported")));
+  expect((await (await ask({ question })).json()).kind).not.toBe("draft");
+});
+
+it("shows Gemma how to clarify vague ages, periods and groupings without inventing values", async () => {
+  fetchMock.mockResolvedValueOnce(prediction(sample("clarify")));
+  await ask();
+  const prompt: string = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body))
+    .messages[0].content;
+  const lines = prompt.split("\n");
+  const examples = lines.flatMap((line, index) =>
+    line.startsWith("{")
+      ? [{ question: lines[index - 1]!, fields: JSON.parse(line) }]
+      : [],
+  );
+  for (const pattern of [/seniors/i, /overdue/i, /age or gender/i]) {
+    expect(
+      examples.find(
+        (e) => pattern.test(e.question) && !e.question.includes("Follow-up"),
+      )?.fields,
+    ).toEqual(sample("clarify"));
+  }
+  expect(
+    examples.some(
+      (e) =>
+        e.question.includes("Follow-up") &&
+        e.fields.search === "missingHbA1c" &&
+        e.fields.lookbackMonths > 0,
+    ),
+  ).toBe(true);
+  expect(
+    examples.some(
+      (e) =>
+        e.fields.search === "productAOrders" &&
+        e.fields.groupBy === "ageBand" &&
+        e.fields.lookbackMonths > 0,
+    ),
+  ).toBe(true);
+  expect(examples.some((e) => e.fields.search === "unsupported")).toBe(true);
+});

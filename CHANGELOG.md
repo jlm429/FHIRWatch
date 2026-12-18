@@ -2,6 +2,13 @@
 
 This project records changes by milestone. Dates refer to local prototype verification.
 
+## M5 follow-up · Gemma and continuous integration · 2026-12-18
+
+- Ask Gemma recognizes more age ranges, time windows and grouped searches. When Gemma declines a request that FHIRWatch can still validate, the dashboard runs the search and explains how it interpreted the question.
+- Blue reminders and amber alerts distinguish routine checks from recovered searches, corrected filters and omissions. Added eight [replayable cases](docs/local-development.md#replay-the-gemma-test-sets).
+- Revised Gemma examples for ambiguous questions and reduced the inference batch size to fit the existing memory budget.
+- GitHub Actions checks formatting, lint, types, coverage and build on pull requests and pushes to `main`. [M6 production readiness](docs/m6-production-readiness.md) remains deferred.
+
 ## M5 · Guided population search · 2026-12-17
 
 ### Added

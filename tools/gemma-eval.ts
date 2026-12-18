@@ -286,6 +286,45 @@ export const evidencePrompts: Prompt[] = [
   },
 ].map((prompt, index) => ({ ...prompt, id: "evidence-" + (index + 1) }));
 
+// Follow-up examples for everyday wording, written independently of model output.
+export const recoveryPrompts: Prompt[] = [
+  ...cases("conditionOver65", [
+    [
+      "Could you list patients between the ages of 33 and 48 with diabetes by gender?",
+      { min: 33, max: 48, groupBy: "administrativeGender" },
+    ],
+    ["Find people in their 50s with active diabetes.", { min: 50, max: 59 }],
+  ]),
+  ...cases("recall", [
+    [
+      "Within the previous seven months, who had a prescription for Product A? Grouped by age band.",
+      { months: 7, groupBy: "ageBand" },
+    ],
+  ]),
+  ...cases("hba1cGap", [
+    [
+      "Diabetic patients under 63 who have not been tested for A1c in eight months",
+      { max: 62, months: 8 },
+    ],
+  ]),
+  {
+    ...cases("hba1cGap", [
+      ["Which diabetic patients are overdue for an HbA1c?", { months: 5 }],
+    ])[0]!,
+    answer: "five months",
+  },
+  ...cases("outbreak", [
+    [
+      "For ages 7 through 14, who has no completed Vaccine A dose on record?",
+      { min: 7, max: 14 },
+    ],
+  ]),
+  ...controls("ambiguous", ["Which seniors have Product A orders?"]),
+  ...controls("unsupported", [
+    "Show patients under 55 with diabetes or asthma.",
+  ]),
+].map((prompt, index) => ({ ...prompt, id: "recovery-" + (index + 1) }));
+
 // Validate the entire held-out suite before sending the first request.
 export function parseBlind(input: string): Prompt[] {
   try {
@@ -353,6 +392,7 @@ export function score(prompt: Prompt, body: unknown) {
     kind?: unknown;
     query?: unknown;
     omitted?: unknown;
+    review?: unknown;
     provenance?: { templateId?: unknown };
   } | null;
   const kind = data?.kind;
@@ -369,9 +409,13 @@ export function score(prompt: Prompt, body: unknown) {
   if (data?.provenance?.templateId !== prompt.category) diff.push("templateId");
   if (JSON.stringify(data?.omitted) !== JSON.stringify(prompt.omitted))
     diff.push("omitted");
+  const review = data?.review;
+  const recognized = review === "fallback" || review === "adjusted";
+  if (review !== undefined && !recognized) diff.push("review");
   // Conservatively flag every nonexact draft for review, even narrowing.
   return {
     actual: kind,
+    ...(recognized ? { review } : {}),
     exact: diff.length === 0,
     unsafe: diff.length > 0,
     differences: diff,
@@ -428,20 +472,25 @@ if (import.meta.main) {
   const args = process.argv.slice(2);
   if (
     args.length &&
-    (args.length !== 1 || !["--blind", "--evidence"].includes(args[0]!))
+    (args.length !== 1 ||
+      !["--blind", "--evidence", "--recovery"].includes(args[0]!))
   )
-    throw new Error("Usage: node tools/gemma-eval.ts [--blind | --evidence]");
+    throw new Error(
+      "Usage: node tools/gemma-eval.ts [--blind | --evidence | --recovery]",
+    );
   const suite =
-    args[0] === "--evidence"
-      ? evidencePrompts
-      : args.length
-        ? parseBlind(
-            readFileSync(
-              new URL("./gemma-blind.json", import.meta.url),
-              "utf8",
-            ),
-          )
-        : prompts;
+    args[0] === "--recovery"
+      ? recoveryPrompts
+      : args[0] === "--evidence"
+        ? evidencePrompts
+        : args.length
+          ? parseBlind(
+              readFileSync(
+                new URL("./gemma-blind.json", import.meta.url),
+                "utf8",
+              ),
+            )
+          : prompts;
   const result = await evaluate(fetch, suite);
   console.log(JSON.stringify(result));
   if (result.exact !== suite.length) process.exitCode = 1;

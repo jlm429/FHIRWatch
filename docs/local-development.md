@@ -116,6 +116,7 @@ docker compose -f compose.yaml -f compose.gemma.yaml up --build --wait
 
 - Use **Edit question** to try “Older people with diabetes”. Answer “65 and older” and select **Continue search**.
 - Try “Diabetic patients with lab results but no HbA1c in nine months” for a partial search. Check that **Not applied** lists “lab results”. The search can include people without any lab results.
+- Try “Find people in their 50s with active diabetes” and verify ages 50 through 59. A blue reminder accompanies a normal search. An amber alert explains a disagreement, a search recovered from a model refusal, or an omission. The colors convey observed differences. They carry no probability estimate. Check the summary in both cases.
 - Use **Edit filters** to adjust the search and run manually. If Gemma declines a question, try a saved search or the builder.
 
 To return to manual operation, run `docker compose -f compose.yaml -f compose.gemma.yaml down` then `docker compose up --wait`. The dedicated model volume persists. To reclaim just the model files later, with the optional service down and no other users of the volume, remove only `fhirwatch_gemma3_4b` through Docker volume management. This requires another download before re-enabling Gemma. Preserve all hospital volumes.
@@ -128,11 +129,12 @@ Use the demo profile with Gemma enabled and install the development dependencies
 | --- | ---: | --- |
 | `node tools/gemma-eval.ts --evidence` | 11 | Combined age and HbA1c example, vaccine and lab wording, partial queries and omission warnings, two-step clarification |
 | `node tools/gemma-eval.ts` | 60 | Six guided question families and ambiguity, unsupported and adversarial controls |
+| `node tools/gemma-eval.ts --recovery` | 8 | Everyday age wording, grouped orders, missing results, a follow-up and two controls |
 | `node tools/gemma-eval.ts --blind` | 24 | Independently authored paraphrases and controls, held out for the initial score |
 
-The [evaluator](../tools/gemma-eval.ts) contains synthetic questions and hand-defined expectations. The [independent set](../tools/gemma-blind.json) has its own file. All three sets now serve as regression tests. Use fresh, unseen questions to measure generalization and keep evaluation cases out of training data.
+The [evaluator](../tools/gemma-eval.ts) contains synthetic questions and hand-defined expectations. The [independent set](../tools/gemma-blind.json) has its own file. All four sets now serve as regression tests. Use fresh, unseen questions to measure generalization and keep evaluation cases out of training data.
 
-The evaluator posts only to the loopback draft endpoint. It compares the whole canonical query, template and exact omissions for drafts and the response kind for refusals and clarifications. Each clarification turn is a separate request. It prints case IDs, outcomes, differing field paths and timings, and exits nonzero for any miss. It never runs a patient search. For a cold first sample, unload the model first with `docker compose -f compose.yaml -f compose.gemma.yaml exec ollama ollama stop gemma3:4b-it-q4_K_M`. Otherwise the first latency can be warm. See [measured limitations](m5-verification.md).
+The evaluator posts only to the loopback draft endpoint. It compares the whole canonical query, template and exact omissions for drafts and the response kind for refusals and clarifications. Each clarification turn is a separate request. It prints case IDs, outcomes, review flags (`adjusted` or `fallback` when present), differing field paths and timings, and exits nonzero for any miss. It never runs a patient search. For a cold first sample, unload the model first with `docker compose -f compose.yaml -f compose.gemma.yaml exec ollama ollama stop gemma3:4b-it-q4_K_M`. Otherwise the first latency can be warm. See [measured limitations](m5-verification.md).
 
 ## Verify hospital persistence
 

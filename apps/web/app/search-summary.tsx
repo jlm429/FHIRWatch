@@ -39,7 +39,7 @@ export function SearchSummary({
   customize: () => void;
   running: boolean;
 }) {
-  const { question, answers, omitted } = interpretation;
+  const { question, answers, omitted, review } = interpretation;
   const grouping =
     query.groupBy === "none"
       ? "Whole population"
@@ -79,15 +79,29 @@ export function SearchSummary({
             : "Grouped by " + grouping.toLowerCase()}
         </p>
       </div>
-      {omitted.length > 0 && (
-        <p role="alert" className="omitted">
-          <strong>Not applied</strong> · {omitted.join(", ")}. Results may
-          include patients who don’t meet these requirements.
+      <div
+        className={review || omitted.length ? "verify caution" : "verify"}
+        role={review || omitted.length ? "alert" : undefined}
+      >
+        {review && (
+          <p>
+            <strong className="review-title">Check the filters</strong>
+            {review === "fallback"
+              ? "Gemma couldn’t interpret the full question. FHIRWatch used the filters it recognized."
+              : "Gemma and FHIRWatch disagreed. We used the filters in your question."}
+          </p>
+        )}
+        {omitted.length > 0 && (
+          <p>
+            <strong>Not applied</strong> · {omitted.join(", ")}. Results may
+            include patients who don’t meet these requirements.
+          </p>
+        )}
+        <p>
+          AI can make mistakes.
+          {!review && " Check that these filters match your question."}
         </p>
-      )}
-      <p className="verify">
-        AI can make mistakes. Check that these filters match your question.
-      </p>
+      </div>
       <div className="query-tools">
         <button
           type="button"

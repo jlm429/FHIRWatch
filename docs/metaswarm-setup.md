@@ -59,7 +59,7 @@ The current audit used the installed executables. Initial bootstrap checks also 
    ```
 
    This uses embedded Dolt with local tracking. No separate Dolt server or binary is required. Track tasks locally before deciding how to share the database. [BEADS initialization source](https://github.com/gastownhall/beads/blob/v1.4.0/cmd/bd/init.go) · [Dolt configuration directory](https://www.dolthub.com/docs/sql-reference/version-control/remotes/)
-2. The Metaswarm `$setup` workflow has already run for this checkout. For a fresh setup, invoke `$setup` in Codex and select 80% coverage. Defer CI, pre-push hooks, and optional external harnesses. Run `$status` after restarting Codex and completing the manual installations.
+2. The Metaswarm `$setup` workflow has already run for this checkout. For a fresh setup, invoke `$setup` in Codex and select 80% coverage. Keep the checked-in CI workflow. Defer pre-push hooks and optional external harnesses. Run `$status` after restarting Codex and completing the manual installations.
 3. Verify GTG against an existing, authorized PR once one is available. The installed GTG 0.10.0 CLI requires `GITHUB_TOKEN` and does not pick up the active `gh` login on its own. In a regular terminal with GitHub CLI already authenticated, pass that credential only to the GTG process. Replace `PR_NUMBER` with the number of an existing PR.
 
    ```sh
@@ -80,7 +80,7 @@ The current audit used the installed executables. Initial bootstrap checks also 
 | `.beads/knowledge/` and `.gitignore` | Seed knowledge files remain visible to Git. BEADS runtime files stay local. |
 | `bin/` and `scripts/` | Upstream Metaswarm shell utilities and TypeScript PR-history helpers. These are development workflow utilities. The TypeScript utilities require a runner when invoked. |
 
-Vitest reads the repository policy directly and includes unimported application, domain and probe modules. CI and pre-push hooks remain deferred. A fresh security reviewer checks each proposed PR for backend risks. Record the scope and decision in BEADS and repeat for changes before integration. This review is local and does not enforce GitHub merge restrictions.
+Vitest reads the repository policy directly and includes unimported application, domain and probe modules. [GitHub Actions](../.github/workflows/ci.yml) runs the same five checks on pull requests and pushes to `main` and supports manual runs. It requires no hospital, model or project secrets. Pre-push hooks remain deferred. A fresh security reviewer checks each proposed PR for backend risks. Record the scope and decision in BEADS and repeat for changes before integration. This review is local and does not enforce GitHub merge restrictions.
 
 ## Development workflow and Codex limits
 

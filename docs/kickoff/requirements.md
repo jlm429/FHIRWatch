@@ -69,7 +69,7 @@ All choices below are proposals for owner review. The architecture and milestone
 - A4. Begin with a 12-patient curated reference set and a separate 100-patient scale profile. Freeze dates and terminology for each revision. Use the proposed query rules as demonstration definitions.
 - A5. Resource budgets and response targets in the architecture are provisional until measured. The candidate libraries and milestone estimates are also proposals.
 
-- A6. The revised wording, colors and fictional notices need feedback from first-time users.
+- A6. The revised wording, colors and fictional notices have no first-time user feedback. The owner waived that walkthrough on 18 December 2026.
 - A7. The 60-question evaluation is a prototype benchmark. Its accuracy on other wording and hardware remains unknown.
 
 ### PR security review (proposed for confirmation)

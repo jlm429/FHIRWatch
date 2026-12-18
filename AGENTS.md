@@ -56,7 +56,7 @@ Codex discovers skills by their SKILL.md `name` field. Invoke with `$name` synta
 
 - **TDD is mandatory** -- Write tests first, watch them fail, then implement
 - The initial coverage target is **80%** for lines, branches, functions, and statements. Prioritize tests that exercise requirements, error handling, and meaningful user scenarios. Set higher component-specific targets for critical functionality once architecture and module boundaries are defined.
-- Use Vitest and V8 coverage via `pnpm test:coverage`. Test untrusted input, failures and recovery. Run the [persistence check](docs/local-development.md#verify-hospital-persistence) for hospital changes. CI and pre-push hooks are not installed.
+- Use Vitest and V8 coverage via `pnpm test:coverage`. Test untrusted input, failures and recovery. Run the [persistence check](docs/local-development.md#verify-hospital-persistence) for hospital changes. GitHub Actions runs these checks on pull requests and pushes to `main`. Pre-push hooks are not installed.
 
 ## Coverage
 

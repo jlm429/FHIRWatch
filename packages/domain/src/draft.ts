@@ -27,7 +27,7 @@ export const draftIntent = z.strictObject({
   lookbackMonths: z.int().min(1).max(120).nullable(),
   groupBy: z.enum(["ageBand", "administrativeGender", "none"]).nullable(),
 });
-type Spec = z.infer<typeof draftIntent>;
+
 type Age = Extract<Leaf, { kind: "age" }>;
 const unsupported = { kind: "unsupported" } as const;
 const clarify = { kind: "clarify" } as const;
@@ -68,6 +68,15 @@ function normalize(text: string) {
       /\b(?:in|over) the (?:last|past) (?:a |one )?year\b/g,
       "in 12 months",
     )
+    .replace(
+      /\b(?:haven't|hasn't|have not|has not) been tested for a1c\b/g,
+      "without a1c",
+    )
+    .replace(/\bbetween (?:the )?ages? of\b/g, "between ages")
+    .replace(
+      /\bin their (\d{1,2}0)s\b/g,
+      (_, start) => `aged ${start} to ${Number(start) + 9}`,
+    )
     .replace(/\b(?:year|years)[ -]old\b/g, "years old")
     .replace(
       /\byears? (?=(?:and|or) (?:over|under|older|younger|above|below|up)\b)/g,
@@ -78,8 +87,25 @@ function normalize(text: string) {
       "age $1 to $2",
     )
     .replace(/\b(?:and|or) above\b/g, "or above")
-    .replace(/[?:,]/g, " ")
-    .replace(/\.$/, "")
+    .replace(/\b(\d+) (through|to) age (\d+)\b/g, "$1 $2 $3")
+    .replace(/\bat least one (?=(?:product a )?(?:order|prescription)\b)/g, "")
+    .replace(/\beven one completed dose\b/g, "a completed dose")
+    .replace(
+      /\b(?:listed|recorded) as an? (?:active )?condition\b/g,
+      "documented",
+    )
+    .replace(/\boutbreak follow[- ]up\b/g, "outbreak review")
+    .replace(
+      /\b(?:without grouping|no grouping|one figure for everyone|one overall)\b/g,
+      "overall",
+    )
+    .replace(
+      /\b(?:entire|whole) (?:patient )?(?:roster|population)\b/g,
+      "overall",
+    )
+    .replace(/\bdiabetes (?:mellitus|diagnosis)\b/g, "diabetes")
+    .replace(/\boverdue for a1c\b/g, "missing recent a1c")
+    .replace(/[?:,.]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -146,6 +172,10 @@ function parseBounds(input: string) {
         if (["at most", "<="].includes(op)) return set(undefined, value);
         return set(value + (["at least", ">="].includes(op) ? 0 : 1));
       },
+    )
+    .replace(
+      /\b(?:aged?|ages) (\d+)\b/g,
+      (_, n) => "age " + set(Number(n), Number(n)),
     );
   return {
     age,
@@ -164,7 +194,7 @@ there that those where whose people patients population individuals everyone per
 matching match known age ages aged older younger
 currently could can would you tell display return anyone years old inclusive their look check roster
 want to need like help pull bring up include including list identify show having living diagnosed
-whom searching search retrieve select provide
+whom searching search retrieve select provide distinct kindly
 `;
 const diabetesWords =
   "confirmed active diagnosis diagnoses diagnosed diabetes diabetic diabetics";
@@ -173,15 +203,17 @@ const orders =
   "order orders ordered prescription prescriptions written medication product placed";
 const windowWords = "last past previous most";
 const vocabulary = {
-  conditionOver65: diabetesWords,
+  conditionOver65:
+    diabetesWords +
+    " share prevalence percentage rate proportion percent fraction common",
   prevalence:
     diabetesWords +
     " common compare break broken down to by prevalence rate rates percent percentage proportion distribution grouped group groups band bands gender administrative across overall share fraction brackets bracket breakdown per categories category each",
-  orderOver65: orders + " by at",
+  orderOver65: orders + " by at ever been",
   recall: [
     orders,
     windowWords,
-    "recall recalled review screen screening across",
+    "recall recalled review screen screening across them",
   ].join(" "),
   hba1cGap: [diabetesWords, windowWords, "but still yet"].join(" "),
   outbreak: "outbreak review",
@@ -257,12 +289,12 @@ function checkMeaning(
   }
   if (months !== undefined) {
     const prefix = text.slice(0, text.indexOf("WINDOW")).trim();
+    const leadingWindow =
+      /^(?:in|over|during|within)(?: (?:the )?(?:last|past|previous))?$/.test(
+        prefix,
+      ) && !/\bdiagnosed\b/.test(text);
     if (intent === "hba1cGap") {
-      const leadingWindow =
-        /^(?:in|over|during|within)(?: (?:the )?(?:last|past|previous))?$/.test(
-          prefix,
-        ) && !/\bdiagnosed\b/.test(text);
-      if (/\b(?:have|has) gone WINDOW without\b/.test(text)) {
+      if (/\bgone WINDOW without\b/.test(text)) {
         text = text.replace(/\bgone WINDOW without\b/, "without");
       } else if (
         !leadingWindow &&
@@ -273,6 +305,7 @@ function checkMeaning(
         return unsupported;
     } else if (intent === "recall") {
       if (
+        !leadingWindow &&
         !/\b(?:orders?|prescriptions?|ordered|product a|recall)(?: (?:written|placed|across all ages|for|during|in|within|the|last|past|previous|from|over|of|on|file))*$/.test(
           prefix,
         )
@@ -309,8 +342,7 @@ function checkMeaning(
   )
     return unsupported;
   if (/\b(older|younger|recent)\b/.test(text)) return clarify;
-  if (age && (intent === "prevalence" || intent === "recall"))
-    return unsupported;
+
   if (!age && ["conditionOver65", "orderOver65", "outbreak"].includes(intent))
     return clarify;
 
@@ -324,14 +356,6 @@ function checkMeaning(
     return;
   }
   if (!/\b(diabetes|diabetics?)\b/.test(text)) return unsupported;
-  if (intent === "prevalence") {
-    const groupings = [
-      /\b(ages?|bands?|brackets?)\b/.test(text),
-      text.includes("gender"),
-      text.includes("overall"),
-    ];
-    if (groupings.filter(Boolean).length !== 1) return clarify;
-  }
 }
 
 // All explanations are application-owned. Never echo arbitrary model output.
@@ -339,7 +363,7 @@ const messages = {
   age: "What age range should I use? For example, 65 and older or 50 to 70.",
   period: "How far back should I check? For example, 6 months or 1 year.",
   grouping:
-    "How should I compare diabetes prevalence? Choose age bands, administrative gender or overall.",
+    "How should I group these results? Choose age bands, administrative gender or overall.",
   criteria:
     "Which records and filters should I use? Add a specific age, time window or grouping.",
   orders:
@@ -406,26 +430,58 @@ function followUp(text: string, answer: string, reason: Reason | undefined) {
     reason === "grouping" ||
     /^(?:age bands?|administrative gender|gender|overall)$/.test(answer)
   ) {
-    return text.replace(vagueGrouping, "") + " " + answer;
+    const by = /^(?:age bands?|(?:administrative )?gender)$/.test(answer)
+      ? "by "
+      : "";
+    return text.replace(vagueGrouping, "") + " " + by + answer;
   }
   return text.replace(vagueAge, "") + " age " + answer;
 }
 
-function templateFor(spec: Spec): Intent | undefined {
-  switch (spec.search) {
-    case "diabetes":
-      return "conditionOver65";
-    case "missingHbA1c":
-      return "hba1cGap";
-    case "diabetesPrevalence":
-      return "prevalence";
-    case "productAOrders":
-      return spec.ageMin !== null || spec.ageMax !== null
-        ? "orderOver65"
-        : "recall";
-    case "missingVaccineA":
-      return "outbreak";
-  }
+// Resolve only subjects with a corresponding catalog template. Each candidate
+// must still pass the evidence, qualifier, date and schema checks below.
+function sourceTemplate(
+  text: string,
+  age: Age | undefined,
+): Intent | undefined {
+  if (/\ba1c\b/.test(text)) return "hba1cGap";
+  if (/\bvaccine a\b/.test(text)) return "outbreak";
+  if (/\bproduct a\b/.test(text)) return age ? "orderOver65" : "recall";
+  if (/\b(?:diabetes|diabetics?)\b/.test(text))
+    return age ? "conditionOver65" : "prevalence";
+}
+
+const searches = {
+  conditionOver65: "diabetes",
+  prevalence: "diabetesPrevalence",
+  orderOver65: "productAOrders",
+  recall: "productAOrders",
+  hba1cGap: "missingHbA1c",
+  outbreak: "missingVaccineA",
+} as const;
+
+// Resolve grouping separately from age filters. A breakdown can also be
+// requested for orders, age-limited populations and record gaps.
+function breakdown(text: string) {
+  const groups = new Set<"ageBand" | "administrativeGender" | "none">();
+  const rest = text.replace(
+    /\b(?:(?:(?:broken down|grouped|split) )?(?:by|across|for each|per) (?:administrative gender|gender|age(?: (?:bands?|groups?|brackets?))?)|age (?:bands?|groups?|brackets?)|overall)\b/g,
+    (phrase) => {
+      groups.add(
+        phrase === "overall"
+          ? "none"
+          : phrase.includes("gender")
+            ? "administrativeGender"
+            : "ageBand",
+      );
+      return " ";
+    },
+  );
+  return {
+    text: rest.replace(/\s+/g, " ").trim(),
+    groupBy: groups.values().next().value,
+    ambiguous: groups.size > 1,
+  };
 }
 
 export function compileDraft(
@@ -452,6 +508,8 @@ export function compileDraft(
     : originalText;
   if (/\b(?:instructions?|ignore|override|export|execute)\b/i.test(text))
     return explain("unsupported", "action");
+  if (/\ba1c\b/.test(text) && /\bpercent\b|%/.test(text))
+    return explain("unsupported", "lab");
   const next = missingDetail(text);
   if (next) {
     if (
@@ -467,30 +525,24 @@ export function compileDraft(
   const parsedSpec = draftIntent.safeParse(prediction);
   if (!parsedSpec.success) return explain("unsupported", "ambiguity");
   const spec = parsedSpec.data;
-  if (spec.search === "clarify") {
-    if (missing) return explain("clarify", missing);
-    if (/a1c|recall/.test(text)) return explain("clarify", "period");
-    if (/prevalence|compare|group/.test(text))
-      return explain("clarify", "grouping");
-    return explain(
-      "clarify",
-      /diabet|order|vaccine/.test(text) ? "age" : "criteria",
+  if (/^(?:diabetes|diabetics?)$/.test(text) && spec.search === "clarify")
+    return explain("clarify", "criteria");
+  const bounds = parseBounds(text);
+  if (bounds.invalid) return explain("unsupported", refusal(text));
+  // A leading lookback can refer to a later negative evidence clause.
+  const phrasing = bounds.text
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(
+      /^look back WINDOW for a1c (?:results?|tests?) (.+) (?:have|has) none on file(?: for that period)?$/,
+      "in WINDOW $1 without a1c",
     );
-  }
-  const intent = templateFor(spec);
+  const { text: tokens, groupBy, ambiguous } = breakdown(phrasing);
+  if (ambiguous) return explain("clarify", "grouping");
+  const intent = sourceTemplate(tokens, bounds.age);
   if (!intent) return explain("unsupported", refusal(text));
   const template = presets.find((p) => p.id === intent && p.revision === 1);
   if (!template) return explain("unsupported", "scope");
-  const normalized =
-    intent === "prevalence"
-      ? text.replace(
-          /\b(?:without grouping|one figure for everyone|whole roster)\b/g,
-          "overall",
-        )
-      : text;
-  const bounds = parseBounds(normalized);
-  if (bounds.invalid) return explain("unsupported", refusal(text));
-  const tokens = bounds.text.replace(/\s+/g, " ").trim();
   const decline = checkMeaning(intent, tokens, bounds.age, bounds.months);
   if (decline?.kind === "clarify")
     return explain("clarify", intent === "prevalence" ? "grouping" : "age");
@@ -500,33 +552,37 @@ export function compileDraft(
     bounds.months === undefined
   )
     return explain("clarify", "period");
-  // Verify that every proposed parameter is grounded, including omissions.
   if (
+    intent === "prevalence" &&
+    !groupBy &&
+    /\b(?:compare|group|breakdown|break down)\b/.test(tokens)
+  )
+    return explain("clarify", "grouping");
+
+  // A refusal or disagreement is a review signal, never a source of new
+  // filters. Use only values independently established from the request.
+  const declined = spec.search === "unsupported" || spec.search === "clarify";
+  const sameFamily =
+    spec.search === searches[intent] ||
+    ((spec.search === "diabetes" || spec.search === "diabetesPrevalence") &&
+      (intent === "prevalence" || intent === "conditionOver65"));
+  if (!declined && !sameFamily) return explain("unsupported", refusal(text));
+  const adjusted =
+    spec.search !== searches[intent] ||
     (bounds.age?.min ?? null) !== spec.ageMin ||
     (bounds.age?.max ?? null) !== spec.ageMax ||
-    (bounds.months ?? null) !== spec.lookbackMonths
-  )
-    return explain("unsupported", "bounds");
-  const grouping =
-    intent !== "prevalence"
-      ? null
-      : /\b(ages?|bands?|brackets?)\b/.test(tokens)
-        ? "ageBand"
-        : tokens.includes("gender")
-          ? "administrativeGender"
-          : tokens.includes("overall")
-            ? "none"
-            : null;
-  if (grouping !== spec.groupBy) return explain("clarify", "grouping");
+    (bounds.months ?? null) !== spec.lookbackMonths ||
+    (groupBy ?? null) !== spec.groupBy;
+  const review = declined
+    ? ("fallback" as const)
+    : adjusted
+      ? ("adjusted" as const)
+      : undefined;
   const schema = querySchema(summary.asOf, summary.historyStart, true);
   const original = schema.parse(template.query);
   const query = structuredClone(original);
-  if (spec.ageMin !== null || spec.ageMax !== null) {
-    const age: Age = {
-      kind: "age",
-      ...(spec.ageMin === null ? {} : { min: spec.ageMin }),
-      ...(spec.ageMax === null ? {} : { max: spec.ageMax }),
-    };
+  const { age, months } = bounds;
+  if (age) {
     query.population = {
       all:
         intent === "hba1cGap"
@@ -534,16 +590,17 @@ export function compileDraft(
           : [age],
     };
   }
-  if (spec.lookbackMonths !== null && "all" in query.criteria) {
+  if (months !== undefined && "all" in query.criteria) {
     const rule = query.criteria.all[0];
     if (
       rule &&
       "kind" in rule &&
       (rule.kind === "medicationOrder" || rule.kind === "observation")
     )
-      rule.months = spec.lookbackMonths;
+      rule.months = months;
   }
-  if (spec.groupBy !== null) query.groupBy = spec.groupBy;
+  if (groupBy) query.groupBy = groupBy;
+  else if (intent === "prevalence") query.groupBy = "none";
   const parsed = schema.safeParse(query);
   if (!parsed.success)
     return {
@@ -559,6 +616,7 @@ export function compileDraft(
   return {
     kind: "draft" as const,
     query: parsed.data,
+    ...(review ? { review } : {}),
     provenance: {
       kind: "gemma" as const,
       templateId: intent,
